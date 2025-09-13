@@ -1,0 +1,141 @@
+name: Build and Publish to NPM
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (e.g., 1.0.1)'
+        required: true
+        type: string
+
+jobs:
+  # Security check job - ensures no secrets in code
+  security-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for sensitive files
+        run: |
+          echo "Checking for sensitive files..."
+
+          # Check for .env files
+          if find . -name "*.env" -o -name ".env*" | grep -q .; then
+            echo "ERROR: Found .env files in repository!"
+            exit 1
+          fi
+
+          # Check for files with 'secret' or 'private' in name
+          if find . -name "*secret*" -o -name "*private*" | grep -q .; then
+            echo "ERROR: Found files with 'secret' or 'private' in name!"
+            exit 1
+          fi
+
+          # Check for API keys in files (basic pattern matching)
+          if grep -r "app-[a-zA-Z0-9]\{20,\}" --exclude-dir=node_modules --exclude-dir=.git .; then
+            echo "WARNING: Possible API keys found in code. Please review!"
+          fi
+
+          echo "Security check passed!"
+
+  # Build job
+  build:
+    needs: security-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run build
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          if [ ! -f "dist/widget.min.js" ]; then
+            echo "ERROR: Build output not found!"
+            exit 1
+          fi
+          echo "Build successful!"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: dist-files
+          path: dist/
+
+  # Test job (placeholder for future tests)
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: |
+          echo "No tests configured yet"
+          # npm test (when tests are added)
+
+  # Publish to NPM
+  publish:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Update version if manual trigger
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm version ${{ github.event.inputs.version }} --no-git-tag-version
+
+      - name: Check npm package contents
+        run: |
+          echo "Files to be published:"
+          npm pack --dry-run
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create GitHub Release Assets
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: ./dist/widget.min.js
+          asset_name: widget.min.js
+          asset_content_type: application/javascript

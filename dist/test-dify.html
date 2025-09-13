@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dify API Tester</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .response {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .loading {
+            display: none;
+            color: #007bff;
+            margin-top: 10px;
+        }
+        .loading.active {
+            display: block;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Dify API Tester</h1>
+
+        <div class="info">
+            <strong>如何获取 API Key：</strong><br>
+            1. 登录 <a href="https://dify.ai" target="_blank">Dify.ai</a><br>
+            2. 进入你的应用（App）<br>
+            3. 点击左侧菜单的 "API Access"<br>
+            4. 复制 API Key（以 <code>app-</code> 开头）<br>
+            5. 粘贴到下方输入框
+        </div>
+
+        <div class="form-group">
+            <label for="apiKey">API Key *</label>
+            <input type="password" id="apiKey" placeholder="app-xxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+
+        <div class="form-group">
+            <label for="baseUrl">API Base URL</label>
+            <input type="text" id="baseUrl" value="https://api.dify.ai" placeholder="https://api.dify.ai">
+        </div>
+
+        <div class="form-group">
+            <label for="message">Test Message</label>
+            <textarea id="message" placeholder="Enter your test message...">Hello, are you working?</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="responseMode">Response Mode</label>
+            <select id="responseMode">
+                <option value="blocking">Blocking (Wait for complete response)</option>
+                <option value="streaming">Streaming (Real-time response)</option>
+            </select>
+        </div>
+
+        <button onclick="testAPI()">Test API Connection</button>
+        <button onclick="clearResponse()">Clear</button>
+
+        <div class="loading" id="loading">⏳ Sending request...</div>
+
+        <div id="response"></div>
+    </div>
+
+    <script>
+        // Load saved API key from localStorage
+        window.addEventListener('load', () => {
+            const savedKey = localStorage.getItem('dify-api-key');
+            if (savedKey) {
+                document.getElementById('apiKey').value = savedKey;
+            }
+        });
+
+        // Save API key to localStorage when changed
+        document.getElementById('apiKey').addEventListener('change', (e) => {
+            if (e.target.value) {
+                localStorage.setItem('dify-api-key', e.target.value);
+            }
+        });
+
+        async function testAPI() {
+            const apiKey = document.getElementById('apiKey').value;
+            const baseUrl = document.getElementById('baseUrl').value;
+            const message = document.getElementById('message').value;
+            const responseMode = document.getElementById('responseMode').value;
+
+            if (!apiKey) {
+                showResponse('Please enter your API key', 'error');
+                return;
+            }
+
+            const responseDiv = document.getElementById('response');
+            const loading = document.getElementById('loading');
+
+            loading.classList.add('active');
+            responseDiv.innerHTML = '';
+
+            const url = `${baseUrl}/v1/chat-messages`;
+            const requestBody = {
+                inputs: {},
+                query: message,
+                response_mode: responseMode,
+                user: 'test-user-' + Date.now()
+            };
+
+            console.log('Request URL:', url);
+            console.log('Request Body:', requestBody);
+
+            try {
+                const startTime = Date.now();
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const responseTime = Date.now() - startTime;
+
+                if (!response.ok) {
+                    const errorData = await response.text();
+                    let errorMessage;
+
+                    try {
+                        const errorJson = JSON.parse(errorData);
+                        errorMessage = `
+<strong>❌ API Error ${response.status}</strong>
+
+<strong>Error Code:</strong> ${errorJson.code || 'Unknown'}
+<strong>Message:</strong> ${errorJson.message || errorData}
+
+<strong>Common issues:</strong>
+• Invalid API key - Check if it starts with "app-"
+• App not published - Make sure your Dify app is published
+• API access not enabled - Check API Access settings in Dify
+• Wrong endpoint - Verify the base URL if using self-hosted
+                        `;
+                    } catch (e) {
+                        errorMessage = `API Error ${response.status}: ${errorData}`;
+                    }
+
+                    showResponse(errorMessage, 'error');
+                    return;
+                }
+
+                if (responseMode === 'streaming') {
+                    await handleStreamingResponse(response);
+                } else {
+                    const data = await response.json();
+                    const successMessage = `
+<strong>✅ Connection Successful!</strong>
+
+<strong>Response Time:</strong> ${responseTime}ms
+<strong>Conversation ID:</strong> ${data.conversation_id || 'N/A'}
+<strong>Message ID:</strong> ${data.message_id || 'N/A'}
+<strong>Mode:</strong> ${data.mode || 'N/A'}
+
+<strong>AI Response:</strong>
+${data.answer || data.message || 'No response content'}
+
+<strong>Raw Response:</strong>
+${JSON.stringify(data, null, 2)}
+                    `;
+                    showResponse(successMessage, 'success');
+                }
+
+            } catch (error) {
+                showResponse(`
+<strong>❌ Connection Failed</strong>
+
+<strong>Error:</strong> ${error.message}
+
+<strong>Possible causes:</strong>
+• Network error - Check your internet connection
+• CORS issue - The API might not allow browser requests
+• Invalid URL - Check the base URL
+                `, 'error');
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        async function handleStreamingResponse(response) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = 'response success';
+            responseDiv.innerHTML = '<strong>📡 Streaming Response:</strong><br><br>';
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let fullResponse = '';
+
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop() || '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const jsonStr = line.slice(6);
+
+                            if (jsonStr === '[DONE]') {
+                                responseDiv.innerHTML += '<br><br><strong>✅ Stream completed!</strong>';
+                                return;
+                            }
+
+                            try {
+                                const data = JSON.parse(jsonStr);
+
+                                if (data.event === 'message') {
+                                    fullResponse += data.answer || '';
+                                    responseDiv.innerHTML = `<strong>📡 Streaming Response:</strong><br><br>${fullResponse}`;
+                                } else if (data.event === 'message_end') {
+                                    responseDiv.innerHTML += `<br><br><strong>Metadata:</strong><br>
+Conversation ID: ${data.conversation_id}<br>
+Message ID: ${data.message_id}`;
+                                }
+                            } catch (e) {
+                                console.error('Failed to parse SSE:', jsonStr);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                responseDiv.innerHTML += `<br><br><strong>Stream error:</strong> ${error.message}`;
+            }
+        }
+
+        function showResponse(message, type) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = `response ${type}`;
+            responseDiv.innerHTML = `<pre>${message}</pre>`;
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function clearResponse() {
+            document.getElementById('response').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

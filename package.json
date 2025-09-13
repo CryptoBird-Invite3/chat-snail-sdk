@@ -1,0 +1,66 @@
+{
+  "name": "@yourusername/ai-chat-widget-sdk",
+  "version": "1.0.0",
+  "description": "Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration",
+  "main": "dist/widget.min.js",
+  "module": "dist/widget.min.js",
+  "browser": "dist/widget.min.js",
+  "files": [
+    "dist/widget.min.js",
+    "dist/widget.min.js.LICENSE.txt",
+    "README.md",
+    "LICENSE",
+    "docs/description.md"
+  ],
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack serve --mode development",
+    "watch": "webpack --watch --mode development",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/ai-chat-widget-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/ai-chat-widget-sdk/issues"
+  },
+  "homepage": "https://github.com/yourusername/ai-chat-widget-sdk#readme",
+  "keywords": [
+    "ai",
+    "chatbot",
+    "widget",
+    "sdk",
+    "web-components",
+    "shadow-dom",
+    "dify",
+    "dify.ai",
+    "chat",
+    "assistant",
+    "customer-support",
+    "conversational-ai"
+  ],
+  "author": "Your Name <your.email@example.com>",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "babel-loader": "^9.1.3",
+    "css-loader": "^6.8.1",
+    "dotenv-webpack": "^8.1.1",
+    "html-webpack-plugin": "^5.5.3",
+    "style-loader": "^3.3.3",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^4.15.1"
+  }
+}

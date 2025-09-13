@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Widget Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #00ff00;
+        }
+        button {
+            background: #333;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        button:hover {
+            background: #00ff00;
+            color: #000;
+        }
+        #log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #00ff00;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Quick Widget Test</h1>
+
+    <div>
+        <button onclick="quickInit()">1. Quick Initialize</button>
+        <button onclick="quickTest()">2. Quick Test Messages</button>
+        <button onclick="manualTest()">3. Manual Message Test</button>
+    </div>
+
+    <div id="log"></div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+
+        function log(msg) {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logEl.innerHTML += `[${time}] ${msg}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(msg);
+        }
+
+        function quickInit() {
+            try {
+                log('🔧 Initializing widget...');
+
+                widget = new AIChatWidget({
+                    theme: 'light',
+                    language: 'en',
+                    welcomeMessage: 'Test Widget Ready!',
+                    position: 'bottom-right'
+                });
+
+                widget.on('init', () => log('✅ Widget initialized'));
+                widget.on('open', () => log('📂 Widget opened'));
+                widget.on('close', () => log('📁 Widget closed'));
+                widget.on('message', (data) => log(`💬 User: ${data.content}`));
+
+                widget.init();
+
+                // Auto open after init
+                setTimeout(() => {
+                    log('🔄 Auto-opening widget...');
+                    widget.open();
+                }, 500);
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        }
+
+        function quickTest() {
+            if (!widget) {
+                log('⚠️ Please initialize first');
+                return;
+            }
+
+            log('🧪 Starting quick test...');
+
+            // Ensure open
+            widget.open();
+
+            // Test sequence
+            setTimeout(() => {
+                log('📝 Sending test message...');
+                widget.sendMessage('Test message 1');
+            }, 500);
+
+            setTimeout(() => {
+                log('🤖 Adding bot response...');
+                if (widget.chatWindow) {
+                    widget.chatWindow.addMessage({
+                        type: 'bot',
+                        content: 'Bot response test',
+                        timestamp: new Date().toISOString()
+                    });
+                    log('✅ Bot message added');
+                } else {
+                    log('❌ chatWindow not available');
+                }
+            }, 1500);
+
+            setTimeout(() => {
+                log('📝 Sending another message...');
+                widget.sendMessage('Test message 2');
+            }, 2500);
+
+            setTimeout(() => {
+                log('✅ Test sequence complete');
+            }, 3500);
+        }
+
+        function manualTest() {
+            if (!widget) {
+                log('⚠️ Please initialize first');
+                return;
+            }
+
+            log('🔍 Manual test - checking components...');
+
+            // Check components
+            log(`Widget exists: ${!!widget}`);
+            log(`isOpen: ${widget.isOpen}`);
+            log(`floatingButton: ${!!widget.floatingButton}`);
+            log(`chatWindow: ${!!widget.chatWindow}`);
+
+            if (widget.chatWindow) {
+                log(`messageList: ${!!widget.chatWindow.messageList}`);
+                log(`inputArea: ${!!widget.chatWindow.inputArea}`);
+                log(`header: ${!!widget.chatWindow.header}`);
+            }
+
+            // Try to access shadow DOM directly
+            const container = document.querySelector('#ai-chat-widget-container');
+            if (container) {
+                log(`Container found: ${!!container}`);
+                log(`Shadow root: ${!!container.shadowRoot}`);
+
+                if (container.shadowRoot) {
+                    const chatWindow = container.shadowRoot.querySelector('.chat-window');
+                    log(`Chat window element: ${!!chatWindow}`);
+
+                    if (chatWindow) {
+                        const messageList = container.shadowRoot.querySelector('.message-list');
+                        log(`Message list element: ${!!messageList}`);
+
+                        // Try to add a message directly to DOM
+                        if (messageList) {
+                            const testMsg = document.createElement('div');
+                            testMsg.className = 'message message-bot show';
+                            testMsg.innerHTML = `
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <div class="message-bubble">Direct DOM test message</div>
+                                    <div class="message-time">Just now</div>
+                                </div>
+                            `;
+                            messageList.appendChild(testMsg);
+                            log('✅ Added test message directly to DOM');
+                        }
+                    }
+                }
+            }
+        }
+
+        // Auto-start
+        window.addEventListener('load', () => {
+            log('🎯 Page loaded - Click buttons to test');
+        });
+    </script>
+</body>
+</html>

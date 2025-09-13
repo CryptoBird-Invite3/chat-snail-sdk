@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat Widget - Environment Variables Example</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .env-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc3545;
+        }
+
+        .status-dot.configured {
+            background: #28a745;
+        }
+
+        .env-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .env-list li {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .env-key {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .env-value {
+            color: #6c757d;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .env-value.secret {
+            filter: blur(4px);
+            transition: filter 0.3s;
+        }
+
+        .env-value.secret:hover {
+            filter: none;
+        }
+
+        .button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .button:hover {
+            background: #5a67d8;
+        }
+
+        .button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔐 Environment Variables Example</h1>
+            <p>This example demonstrates how to use environment variables to configure the AI Chat Widget SDK.</p>
+
+            <div class="info-box">
+                <h3>ℹ️ How It Works</h3>
+                <p>The widget automatically reads configuration from environment variables if they are available. This keeps sensitive information like API keys out of your code.</p>
+            </div>
+
+            <h2>📋 Environment Configuration Status</h2>
+            <div id="envStatus"></div>
+
+            <h2>🚀 Quick Start</h2>
+            <ol>
+                <li>Copy <code>.env.example</code> to <code>.env</code></li>
+                <li>Add your Server API key to the <code>.env</code> file</li>
+                <li>Run <code>npm run dev</code> to start the development server</li>
+                <li>The widget will automatically use the environment variables</li>
+            </ol>
+
+            <h2>💻 Example Code</h2>
+            <div class="code-block">
+                <pre>// No API key in code! It comes from .env
+const widget = new AIChatWidget({
+    // Only override specific settings
+    title: 'My Custom Assistant',
+
+    // All other settings come from environment variables:
+    // - SERVER_API_KEY
+    // - WIDGET_THEME
+    // - WIDGET_LANGUAGE
+    // etc.
+});
+
+widget.init();</pre>
+            </div>
+
+            <h2>🔧 Available Environment Variables</h2>
+            <ul class="env-list" id="envList"></ul>
+
+            <div class="warning">
+                <strong>⚠️ Security Note:</strong> Never commit your <code>.env</code> file to version control. Always add it to <code>.gitignore</code>.
+            </div>
+
+            <h2>🎮 Widget Controls</h2>
+            <button class="button" id="initButton">Initialize Widget</button>
+            <button class="button" id="testButton" disabled>Test Configuration</button>
+        </div>
+    </div>
+
+    <script src="../dist/widget.min.js"></script>
+    <script>
+        // Check environment variables
+        function checkEnvironment() {
+            const envVars = [
+                { key: 'SERVER_API_KEY', required: true, secret: true },
+                { key: 'SERVER_BASE_URL', required: false },
+                { key: 'WIDGET_THEME', required: false },
+                { key: 'WIDGET_LANGUAGE', required: false },
+                { key: 'WIDGET_PRIMARY_COLOR', required: false },
+                { key: 'WIDGET_TITLE', required: false },
+                { key: 'ENABLE_STREAMING', required: false }
+            ];
+
+            const statusDiv = document.getElementById('envStatus');
+            const listDiv = document.getElementById('envList');
+
+            let allConfigured = true;
+
+            envVars.forEach(env => {
+                // In browser, process.env won't exist unless webpack injects it
+                const value = typeof process !== 'undefined' && process.env ? process.env[env.key] : undefined;
+                const configured = !!value;
+
+                if (env.required && !configured) {
+                    allConfigured = false;
+                }
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="env-key">${env.key}</span>
+                    <span class="env-value ${env.secret ? 'secret' : ''}">
+                        ${configured ? (env.secret ? value.substring(0, 8) + '...' : value) : 'Not configured'}
+                    </span>
+                `;
+                listDiv.appendChild(li);
+            });
+
+            statusDiv.innerHTML = allConfigured ?
+                `<div class="success">✅ All required environment variables are configured!</div>` :
+                `<div class="warning">⚠️ Some required environment variables are missing. Please check your .env file.</div>`;
+
+            return allConfigured;
+        }
+
+        // Initialize widget
+        let widget = null;
+
+        document.getElementById('initButton').addEventListener('click', () => {
+            try {
+                // The widget will automatically use environment variables
+                widget = new AIChatWidget({
+                    // Only override what you need
+                    title: 'Environment Variables Demo',
+                    subtitle: 'Configured via .env',
+                    welcomeMessage: 'This widget is configured using environment variables!'
+                });
+
+                widget.on('init', () => {
+                    console.log('✅ Widget initialized with environment configuration');
+                    document.getElementById('testButton').disabled = false;
+                });
+
+                widget.on('error', (error) => {
+                    console.error('Widget error:', error);
+                    alert('Error: ' + error.message);
+                });
+
+                widget.init();
+                widget.open();
+
+            } catch (error) {
+                console.error('Failed to initialize widget:', error);
+                alert('Failed to initialize widget. Check console for details.');
+            }
+        });
+
+        document.getElementById('testButton').addEventListener('click', () => {
+            if (widget) {
+                widget.sendMessage('Hello! This is a test message using environment configuration.');
+            }
+        });
+
+        // Check environment on load
+        window.addEventListener('load', () => {
+            const configured = checkEnvironment();
+            if (!configured) {
+                console.warn('Some environment variables are not configured. Widget may not work properly.');
+            }
+        });
+    </script>
+</body>
+</html>

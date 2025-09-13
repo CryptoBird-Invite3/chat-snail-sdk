@@ -1,0 +1,87 @@
+# Source files (only include dist)
+src/
+examples/
+webpack.config.js
+babel.config.js
+
+# Environment files - CRITICAL: Never publish these!
+.env
+.env.*
+.env.example
+*.env
+
+# Development dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test files
+test/
+tests/
+__tests__/
+coverage/
+.nyc_output/
+*.test.js
+*.spec.js
+
+# Documentation source files
+docs/
+
+# Configuration files
+.gitignore
+.eslintrc*
+.prettierrc*
+.editorconfig
+tsconfig.json
+jsconfig.json
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+azure-pipelines.yml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test pages with API keys
+*-real-integration.html
+dify-real-integration.html
+test-*.html
+debug.html
+quick-test.html
+
+# Build artifacts we don't need
+*.map
+*.log
+
+# Private or sensitive files
+*-secret.*
+*-private.*
+secrets/
+credentials/
+private/
+
+# Local config
+local.config.js
+config.local.js
+
+# Development files
+TODO.txt
+notes.txt
+NOTES.md
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp

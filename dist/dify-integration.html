@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dify.ai Integration - AI Chat Widget SDK</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .setup-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .setup-card h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setup-card h2::before {
+            content: '🔧';
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status-connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-connecting {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .info-box {
+            background: #edf2f7;
+            border-left: 4px solid #2a5298;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #2a5298;
+        }
+
+        .info-box p {
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #718096;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #2a5298;
+            border-bottom: 3px solid #2a5298;
+            margin-bottom: -2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #c53030;
+        }
+
+        .success-box {
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #22543d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Dify.ai Integration</h1>
+            <p>Connect your AI Chat Widget to Dify.ai's powerful AI platform</p>
+        </div>
+
+        <div class="setup-card">
+            <h2>Quick Setup</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('config')">Configuration</button>
+                <button class="tab" onclick="switchTab('test')">Test & Debug</button>
+                <button class="tab" onclick="switchTab('docs')">Documentation</button>
+            </div>
+
+            <div class="tab-content active" id="config-tab">
+                <div class="form-group">
+                    <label for="api-key">Dify API Key *</label>
+                    <input type="password" id="api-key" placeholder="app-xxxxxxxxxxxxxxxxxxxxxx">
+                    <small>Get your API key from Dify.ai dashboard → Apps → API Access</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="base-url">API Base URL</label>
+                    <input type="text" id="base-url" value="https://api.dify.ai" placeholder="https://api.dify.ai">
+                    <small>Default: https://api.dify.ai (change if using self-hosted Dify)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="user-id">User Identifier</label>
+                    <input type="text" id="user-id" placeholder="user123 (optional)">
+                    <small>Unique identifier for the user (auto-generated if not provided)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="streaming">Response Mode</label>
+                    <select id="streaming">
+                        <option value="true">Streaming (Real-time)</option>
+                        <option value="false">Blocking (Wait for complete response)</option>
+                    </select>
+                    <small>Streaming shows response as it's generated</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="theme">Widget Theme</label>
+                    <select id="theme">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="en">English</option>
+                        <option value="zh">中文</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="ja">日本語</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="initializeDifyWidget()">
+                    Initialize Widget
+                </button>
+                <button class="btn btn-secondary" onclick="testConnection()">
+                    Test Connection
+                </button>
+            </div>
+
+            <div class="tab-content" id="test-tab">
+                <div class="status-card">
+                    <h3>Connection Status</h3>
+                    <div id="status" class="status-indicator status-disconnected">
+                        Not Connected
+                    </div>
+                </div>
+
+                <div class="test-controls">
+                    <button class="btn btn-primary" onclick="sendTestMessage()">Send Test Message</button>
+                    <button class="btn btn-secondary" onclick="resetConversation()">Reset Conversation</button>
+                    <button class="btn btn-danger" onclick="destroyWidget()">Destroy Widget</button>
+                </div>
+
+                <div class="info-box">
+                    <h3>Conversation Info</h3>
+                    <p><strong>Conversation ID:</strong> <span id="conversation-id">N/A</span></p>
+                    <p><strong>Messages Sent:</strong> <span id="message-count">0</span></p>
+                    <p><strong>Last Response Time:</strong> <span id="response-time">N/A</span></p>
+                </div>
+
+                <div class="code-block">
+                    <pre id="debug-log">Debug log will appear here...</pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="docs-tab">
+                <h3>📚 Integration Guide</h3>
+
+                <div class="info-box">
+                    <h3>Step 1: Get Your Dify API Key</h3>
+                    <p>
+                        1. Log in to your Dify.ai account<br>
+                        2. Navigate to your App<br>
+                        3. Click on "API Access" in the left sidebar<br>
+                        4. Copy your API key (starts with "app-")
+                    </p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Step 2: Configure the Widget</h3>
+                    <p>Enter your API key and configure the widget settings above, then click "Initialize Widget"</p>
+                </div>
+
+                <h3 style="margin-top: 30px;">💻 Code Example</h3>
+                <div class="code-block">
+                    <pre>// Initialize the widget with Dify.ai
+const widget = new AIChatWidget({
+    apiProvider: 'dify',
+    apiKey: 'app-your-api-key-here',
+    difyConfig: {
+        baseUrl: 'https://api.dify.ai',
+        user: 'unique-user-id',
+        streaming: true
+    },
+    theme: 'light',
+    language: 'en',
+    welcomeMessage: 'Hello! I\'m powered by Dify.ai',
+    position: 'bottom-right'
+});
+
+// Initialize
+widget.init();
+
+// Listen for events
+widget.on('message', (data) => {
+    console.log('User sent:', data);
+});
+
+widget.on('response', (data) => {
+    console.log('AI replied:', data);
+});
+
+widget.on('error', (error) => {
+    console.error('Error:', error);
+});</pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔄 Streaming vs Blocking Mode</h3>
+                <div class="info-box">
+                    <p><strong>Streaming Mode:</strong> Shows the response character by character as it's generated. Better user experience for long responses.</p>
+                    <p><strong>Blocking Mode:</strong> Waits for the complete response before showing it. Simpler but may have longer wait times.</p>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔐 Security Best Practices</h3>
+                <div class="warning-box">
+                    <strong>⚠️ Important:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Never expose your API key in production frontend code</li>
+                        <li>Use a backend proxy to hide your API credentials</li>
+                        <li>Implement rate limiting and user authentication</li>
+                        <li>Monitor API usage in your Dify dashboard</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Advanced Features</h3>
+                <div class="info-box">
+                    <h3>Conversation Management</h3>
+                    <p>Each conversation maintains its context through a unique conversation_id. The SDK automatically manages this for you.</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>User Identification</h3>
+                    <p>Track conversations per user by providing a unique user identifier. This helps in analytics and conversation history management.</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Custom Inputs</h3>
+                    <p>You can pass custom inputs to your Dify app if it's configured to accept them. This allows for dynamic behavior based on context.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="message-container"></div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let messageCount = 0;
+        let debugLog = [];
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        function addDebugLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push(`[${timestamp}] ${message}`);
+            if (debugLog.length > 20) {
+                debugLog.shift();
+            }
+            document.getElementById('debug-log').textContent = debugLog.join('\n');
+        }
+
+        function updateStatus(status, type = 'disconnected') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = status;
+            statusEl.className = `status-indicator status-${type}`;
+        }
+
+        function initializeDifyWidget() {
+            const apiKey = document.getElementById('api-key').value;
+            const baseUrl = document.getElementById('base-url').value;
+            const userId = document.getElementById('user-id').value;
+            const streaming = document.getElementById('streaming').value === 'true';
+            const theme = document.getElementById('theme').value;
+            const language = document.getElementById('language').value;
+
+            if (!apiKey) {
+                alert('Please enter your Dify API key');
+                return;
+            }
+
+            // Destroy existing widget if any
+            if (widget) {
+                widget.destroy();
+                addDebugLog('Previous widget destroyed');
+            }
+
+            try {
+                // Initialize new widget
+                widget = new AIChatWidget({
+                    apiProvider: 'dify',
+                    apiKey: apiKey,
+                    difyConfig: {
+                        baseUrl: baseUrl || 'https://api.dify.ai',
+                        user: userId || null,
+                        streaming: streaming
+                    },
+                    theme: theme,
+                    language: language,
+                    welcomeMessage: '👋 Hello! I\'m your AI assistant powered by Dify.ai. How can I help you today?',
+                    title: 'Dify AI Assistant',
+                    subtitle: 'Powered by Dify.ai',
+                    position: 'bottom-right',
+                    enableDrag: true,
+                    persistConversation: true
+                });
+
+                widget.init();
+
+                // Set up event listeners
+                widget.on('init', () => {
+                    updateStatus('Widget Initialized', 'connected');
+                    addDebugLog('Widget initialized successfully');
+                    showSuccess('Widget initialized successfully! Click the chat button in the bottom-right corner.');
+                });
+
+                widget.on('message', (data) => {
+                    messageCount++;
+                    document.getElementById('message-count').textContent = messageCount;
+                    addDebugLog(`User message: "${data.content}"`);
+                });
+
+                widget.on('response', (data) => {
+                    const now = new Date().toLocaleTimeString();
+                    document.getElementById('response-time').textContent = now;
+                    addDebugLog(`AI response received (${data.content.length} chars)`);
+
+                    // Try to extract conversation ID from Dify service
+                    if (widget.difyService && widget.difyService.getConversationId()) {
+                        document.getElementById('conversation-id').textContent =
+                            widget.difyService.getConversationId();
+                    }
+                });
+
+                widget.on('error', (error) => {
+                    addDebugLog(`Error: ${error.message}`);
+                    showError(`Error: ${error.message}`);
+                });
+
+                widget.on('open', () => {
+                    addDebugLog('Chat window opened');
+                });
+
+                widget.on('close', () => {
+                    addDebugLog('Chat window closed');
+                });
+
+            } catch (error) {
+                updateStatus('Initialization Failed', 'disconnected');
+                addDebugLog(`Failed to initialize: ${error.message}`);
+                showError(`Failed to initialize widget: ${error.message}`);
+            }
+        }
+
+        async function testConnection() {
+            const apiKey = document.getElementById('api-key').value;
+            const baseUrl = document.getElementById('base-url').value || 'https://api.dify.ai';
+
+            if (!apiKey) {
+                alert('Please enter your Dify API key');
+                return;
+            }
+
+            updateStatus('Testing connection...', 'connecting');
+            addDebugLog('Testing Dify API connection...');
+
+            try {
+                const response = await fetch(`${baseUrl}/v1/chat-messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        inputs: {},
+                        query: 'Hello',
+                        response_mode: 'blocking',
+                        user: 'test-user'
+                    })
+                });
+
+                if (response.ok) {
+                    updateStatus('Connection Successful', 'connected');
+                    addDebugLog('Connection test successful');
+                    showSuccess('Connection successful! You can now initialize the widget.');
+                } else {
+                    throw new Error(`API returned ${response.status}`);
+                }
+            } catch (error) {
+                updateStatus('Connection Failed', 'disconnected');
+                addDebugLog(`Connection test failed: ${error.message}`);
+                showError(`Connection failed: ${error.message}`);
+            }
+        }
+
+        function sendTestMessage() {
+            if (!widget) {
+                alert('Please initialize the widget first');
+                return;
+            }
+
+            widget.open();
+            setTimeout(() => {
+                widget.sendMessage('Hello! This is a test message.');
+                addDebugLog('Test message sent');
+            }, 500);
+        }
+
+        function resetConversation() {
+            if (!widget || !widget.difyService) {
+                alert('Please initialize the widget first');
+                return;
+            }
+
+            widget.difyService.resetConversation();
+            document.getElementById('conversation-id').textContent = 'N/A';
+            messageCount = 0;
+            document.getElementById('message-count').textContent = '0';
+            addDebugLog('Conversation reset');
+            showSuccess('Conversation has been reset');
+        }
+
+        function destroyWidget() {
+            if (widget) {
+                widget.destroy();
+                widget = null;
+                updateStatus('Widget Destroyed', 'disconnected');
+                addDebugLog('Widget destroyed');
+                showSuccess('Widget has been destroyed');
+            }
+        }
+
+        function showSuccess(message) {
+            showNotification(message, 'success');
+        }
+
+        function showError(message) {
+            showNotification(message, 'error');
+        }
+
+        function showNotification(message, type) {
+            const container = document.getElementById('message-container');
+            const notification = document.createElement('div');
+            notification.className = type === 'success' ? 'success-box' : 'warning-box';
+            notification.textContent = message;
+            notification.style.animation = 'slideUp 0.3s ease-out';
+
+            container.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'fadeIn 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Auto-load API key from localStorage if available
+        window.addEventListener('load', () => {
+            const savedApiKey = localStorage.getItem('dify-api-key');
+            if (savedApiKey) {
+                document.getElementById('api-key').value = savedApiKey;
+                addDebugLog('API key loaded from storage');
+            }
+        });
+
+        // Save API key to localStorage when changed
+        document.getElementById('api-key').addEventListener('change', (e) => {
+            if (e.target.value) {
+                localStorage.setItem('dify-api-key', e.target.value);
+            }
+        });
+    </script>
+</body>
+</html>

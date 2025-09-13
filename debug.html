@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Debug</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .console {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log { color: #d4d4d4; }
+        .error { color: #f48771; }
+        .success { color: #89d185; }
+        .info { color: #75beff; }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+        }
+        .status.ok { background: #1e3a1e; color: #89d185; }
+        .status.error { background: #3a1e1e; color: #f48771; }
+    </style>
+</head>
+<body>
+    <h1>🐛 Widget Debug Console</h1>
+
+    <div class="status" id="status">Widget Status: Not Initialized</div>
+
+    <div>
+        <button onclick="initWidget()">Initialize Widget</button>
+        <button onclick="testClick()">Test Click</button>
+        <button onclick="forceOpen()">Force Open</button>
+        <button onclick="checkState()">Check State</button>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <h3>Console Output:</h3>
+    <div class="console" id="console"></div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let logs = [];
+
+        function log(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `<div class="${type}">[${timestamp}] ${message}</div>`;
+            logs.push(entry);
+            document.getElementById('console').innerHTML = logs.join('');
+            document.getElementById('console').scrollTop = document.getElementById('console').scrollHeight;
+        }
+
+        function updateStatus(message, isOk = true) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = `Widget Status: ${message}`;
+            statusEl.className = `status ${isOk ? 'ok' : 'error'}`;
+        }
+
+        function initWidget() {
+            try {
+                log('Initializing widget...', 'info');
+
+                // Destroy existing widget if any
+                if (widget) {
+                    widget.destroy();
+                    log('Previous widget destroyed', 'info');
+                }
+
+                // Create new widget with minimal config
+                widget = new AIChatWidget({
+                    theme: 'light',
+                    language: 'en',
+                    welcomeMessage: 'Debug mode: Widget is working!',
+                    position: 'bottom-right',
+                    enableDrag: true,
+                    apiProvider: 'custom',
+                    apiEndpoint: null // No API for testing
+                });
+
+                // Add all event listeners
+                widget.on('init', () => {
+                    log('✅ Widget initialized', 'success');
+                    updateStatus('Initialized', true);
+                });
+
+                widget.on('open', () => {
+                    log('📂 Chat window opened', 'success');
+                    updateStatus('Open', true);
+                });
+
+                widget.on('close', () => {
+                    log('📁 Chat window closed', 'info');
+                    updateStatus('Closed', true);
+                });
+
+                widget.on('message', (data) => {
+                    log(`💬 User message: "${data.content}"`, 'info');
+                });
+
+                widget.on('error', (error) => {
+                    log(`❌ Error: ${error.message}`, 'error');
+                    updateStatus('Error', false);
+                });
+
+                // Initialize the widget
+                widget.init();
+
+                // Check if widget elements exist
+                setTimeout(() => {
+                    const container = document.querySelector('#ai-chat-widget-container');
+                    if (container) {
+                        log('✅ Widget container found in DOM', 'success');
+
+                        // Check shadow DOM
+                        if (container.shadowRoot) {
+                            log('✅ Shadow DOM created', 'success');
+
+                            // Check for floating button
+                            const button = container.shadowRoot.querySelector('.floating-button');
+                            if (button) {
+                                log('✅ Floating button found', 'success');
+
+                                // Check button visibility
+                                const styles = window.getComputedStyle(button);
+                                log(`Button display: ${styles.display}`, 'info');
+                                log(`Button opacity: ${styles.opacity}`, 'info');
+                                log(`Button z-index: ${styles.zIndex}`, 'info');
+
+                                // Try to add direct click listener
+                                button.addEventListener('click', () => {
+                                    log('🖱️ Button clicked (direct listener)', 'success');
+                                });
+                            } else {
+                                log('❌ Floating button not found', 'error');
+                            }
+
+                            // Check for chat window
+                            const chatWindow = container.shadowRoot.querySelector('.chat-window');
+                            if (chatWindow) {
+                                log('✅ Chat window found', 'success');
+                                log(`Chat window display: ${chatWindow.style.display}`, 'info');
+                            } else {
+                                log('❌ Chat window not found', 'error');
+                            }
+                        } else {
+                            log('❌ Shadow DOM not found', 'error');
+                        }
+                    } else {
+                        log('❌ Widget container not found in DOM', 'error');
+                    }
+                }, 100);
+
+            } catch (error) {
+                log(`❌ Failed to initialize: ${error.message}`, 'error');
+                console.error(error);
+                updateStatus('Initialization Failed', false);
+            }
+        }
+
+        function testClick() {
+            if (!widget) {
+                log('⚠️ Widget not initialized', 'error');
+                return;
+            }
+
+            try {
+                log('Testing click functionality...', 'info');
+
+                // Try to find and click the button
+                const container = document.querySelector('#ai-chat-widget-container');
+                if (container && container.shadowRoot) {
+                    const button = container.shadowRoot.querySelector('.floating-button');
+                    if (button) {
+                        log('Triggering click event on button...', 'info');
+                        button.click();
+                        log('✅ Click event triggered', 'success');
+                    } else {
+                        log('❌ Button not found for clicking', 'error');
+                    }
+                } else {
+                    log('❌ Container or shadow DOM not found', 'error');
+                }
+            } catch (error) {
+                log(`❌ Click test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function forceOpen() {
+            if (!widget) {
+                log('⚠️ Widget not initialized', 'error');
+                return;
+            }
+
+            try {
+                log('Force opening widget...', 'info');
+                widget.open();
+                log('✅ Open method called', 'success');
+            } catch (error) {
+                log(`❌ Force open failed: ${error.message}`, 'error');
+            }
+        }
+
+        function checkState() {
+            if (!widget) {
+                log('⚠️ Widget not initialized', 'error');
+                return;
+            }
+
+            log('=== Widget State Check ===', 'info');
+            log(`Is Open: ${widget.isOpen}`, 'info');
+            log(`Config:`, 'info');
+            log(`  - Theme: ${widget.config.theme}`, 'info');
+            log(`  - Language: ${widget.config.language}`, 'info');
+            log(`  - Position: ${widget.config.position}`, 'info');
+            log(`  - Enable Drag: ${widget.config.enableDrag}`, 'info');
+
+            // Check internal components
+            if (widget.floatingButton) {
+                log('✅ FloatingButton component exists', 'success');
+            } else {
+                log('❌ FloatingButton component missing', 'error');
+            }
+
+            if (widget.chatWindow) {
+                log('✅ ChatWindow component exists', 'success');
+            } else {
+                log('❌ ChatWindow component missing', 'error');
+            }
+
+            if (widget.shadowRoot) {
+                log('✅ Shadow root exists', 'success');
+            } else {
+                log('❌ Shadow root missing', 'error');
+            }
+        }
+
+        function clearConsole() {
+            logs = [];
+            document.getElementById('console').innerHTML = '';
+            log('Console cleared', 'info');
+        }
+
+        // Auto-initialize on load
+        window.addEventListener('load', () => {
+            log('Page loaded, ready to initialize widget', 'info');
+        });
+
+        // Capture all console errors
+        window.addEventListener('error', (e) => {
+            log(`🔴 Global error: ${e.message}`, 'error');
+        });
+    </script>
+</body>
+</html>

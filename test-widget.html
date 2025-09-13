@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Test - Message System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .control-group {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.success {
+            background: #28a745;
+        }
+        button.success:hover {
+            background: #218838;
+        }
+        button.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        button.warning:hover {
+            background: #e0a800;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Widget Message System Test</h1>
+
+        <div id="status" class="status">Widget not initialized</div>
+
+        <div class="control-group">
+            <h3>🚀 Initialization</h3>
+            <button onclick="initWidget()">Initialize Widget</button>
+            <button onclick="initWithDify()">Initialize with Mock Dify</button>
+            <button onclick="destroyWidget()" class="warning">Destroy Widget</button>
+        </div>
+
+        <div class="control-group">
+            <h3>💬 Send Messages</h3>
+            <input type="text" id="customMessage" placeholder="Type a custom message..." value="Hello, how are you?">
+            <button onclick="sendCustomMessage()">Send Custom Message</button>
+            <br><br>
+            <button onclick="sendMessage('Hello!')">Send "Hello!"</button>
+            <button onclick="sendMessage('What can you do?')">Send "What can you do?"</button>
+            <button onclick="sendMessage('Tell me a joke')">Send "Tell me a joke"</button>
+            <button onclick="sendLongMessage()">Send Long Message</button>
+        </div>
+
+        <div class="control-group">
+            <h3>🤖 Simulate Bot Responses</h3>
+            <button onclick="addBotMessage('Hi there! I am your AI assistant.')">Bot: Greeting</button>
+            <button onclick="addBotMessage('I can help you with various tasks!')">Bot: Capabilities</button>
+            <button onclick="addErrorMessage()">Add Error Message</button>
+            <button onclick="simulateTyping()">Simulate Typing</button>
+        </div>
+
+        <div class="control-group">
+            <h3>🎮 Widget Controls</h3>
+            <button onclick="openWidget()" class="success">Open Widget</button>
+            <button onclick="closeWidget()">Close Widget</button>
+            <button onclick="toggleWidget()">Toggle Widget</button>
+            <button onclick="clearHistory()" class="warning">Clear History</button>
+        </div>
+
+        <div class="control-group">
+            <h3>🎨 Appearance</h3>
+            <button onclick="setTheme('light')">Light Theme</button>
+            <button onclick="setTheme('dark')">Dark Theme</button>
+            <button onclick="setLanguage('en')">English</button>
+            <button onclick="setLanguage('zh')">中文</button>
+        </div>
+
+        <div class="control-group">
+            <h3>📊 Debug Info</h3>
+            <button onclick="checkMessages()">Check Message Count</button>
+            <button onclick="checkState()">Check Widget State</button>
+            <button onclick="testConversation()">Test Full Conversation</button>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let messageCount = 0;
+
+        function updateStatus(message, type = 'status') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = type;
+        }
+
+        function initWidget() {
+            try {
+                if (widget) {
+                    widget.destroy();
+                }
+
+                widget = new AIChatWidget({
+                    theme: 'light',
+                    language: 'en',
+                    welcomeMessage: '👋 Welcome! This is a test environment. Try sending some messages!',
+                    position: 'bottom-right',
+                    enableDrag: true,
+                    persistConversation: false, // Don't persist for testing
+                    apiProvider: 'custom',
+                    apiEndpoint: null // No real API
+                });
+
+                // Add event listeners
+                widget.on('init', () => {
+                    updateStatus('✅ Widget initialized successfully', 'status');
+                    console.log('Widget initialized');
+                });
+
+                widget.on('open', () => {
+                    console.log('Widget opened');
+                });
+
+                widget.on('close', () => {
+                    console.log('Widget closed');
+                });
+
+                widget.on('message', (data) => {
+                    messageCount++;
+                    console.log('User message:', data);
+                    updateStatus(`Message sent: "${data.content}"`, 'info');
+
+                    // Auto-reply for testing
+                    setTimeout(() => {
+                        const replies = [
+                            "That's interesting! Tell me more.",
+                            "I understand. How can I help you with that?",
+                            "Great question! Let me think about it...",
+                            "Thanks for your message!",
+                            "I'm here to help. What else would you like to know?"
+                        ];
+                        const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                        addBotMessage(randomReply);
+                    }, 1000);
+                });
+
+                widget.init();
+
+            } catch (error) {
+                updateStatus(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        function initWithDify() {
+            try {
+                if (widget) {
+                    widget.destroy();
+                }
+
+                // Mock Dify configuration
+                widget = new AIChatWidget({
+                    apiProvider: 'dify',
+                    apiKey: 'app-mock-key-for-testing',
+                    difyConfig: {
+                        baseUrl: 'https://api.dify.ai',
+                        streaming: false
+                    },
+                    theme: 'dark',
+                    language: 'en',
+                    welcomeMessage: '🚀 Connected to Dify (Mock Mode)',
+                    title: 'Dify AI Assistant',
+                    subtitle: 'Test Environment'
+                });
+
+                widget.on('init', () => {
+                    updateStatus('✅ Widget initialized with Dify config (mock)', 'status');
+                });
+
+                widget.on('message', (data) => {
+                    // Simulate Dify response
+                    setTimeout(() => {
+                        addBotMessage(`[Mock Dify Response] You said: "${data.content}"`);
+                    }, 1500);
+                });
+
+                widget.init();
+
+            } catch (error) {
+                updateStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function sendMessage(text) {
+            if (!widget) {
+                alert('Please initialize the widget first');
+                return;
+            }
+            widget.open();
+            setTimeout(() => {
+                widget.sendMessage(text);
+            }, 300);
+        }
+
+        function sendCustomMessage() {
+            const message = document.getElementById('customMessage').value;
+            if (message) {
+                sendMessage(message);
+            }
+        }
+
+        function sendLongMessage() {
+            const longText = "This is a very long message to test how the widget handles lengthy content. " +
+                "It contains multiple sentences and should wrap properly in the chat interface. " +
+                "We want to make sure that the message bubble expands correctly and the text remains readable. " +
+                "This helps us verify that the styling and layout work as expected for various message lengths.";
+            sendMessage(longText);
+        }
+
+        function addBotMessage(text) {
+            if (!widget) {
+                alert('Please initialize the widget first');
+                return;
+            }
+
+            // Ensure widget is open
+            widget.open();
+
+            // Wait for widget to be fully opened and components ready
+            setTimeout(() => {
+                if (widget.chatWindow && widget.chatWindow.messageList) {
+                    widget.chatWindow.addMessage({
+                        type: 'bot',
+                        content: text,
+                        timestamp: new Date().toISOString()
+                    });
+                    console.log('Bot message added:', text);
+                } else {
+                    console.error('Chat window components not ready');
+                    // Try direct access to message list
+                    const container = document.querySelector('#ai-chat-widget-container');
+                    if (container && container.shadowRoot) {
+                        console.log('Attempting direct Shadow DOM access...');
+                    }
+                }
+            }, 500);
+        }
+
+        function addErrorMessage() {
+            if (!widget || !widget.chatWindow) {
+                alert('Please initialize and open the widget first');
+                return;
+            }
+
+            widget.open();
+            setTimeout(() => {
+                widget.chatWindow.addMessage({
+                    type: 'error',
+                    content: '⚠️ This is a test error message',
+                    timestamp: new Date().toISOString()
+                });
+            }, 300);
+        }
+
+        function simulateTyping() {
+            if (!widget || !widget.chatWindow) {
+                alert('Please initialize and open the widget first');
+                return;
+            }
+
+            widget.open();
+            widget.chatWindow.setLoading(true);
+
+            setTimeout(() => {
+                widget.chatWindow.setLoading(false);
+                addBotMessage("Here's the message after typing animation!");
+            }, 3000);
+        }
+
+        function openWidget() {
+            if (widget) {
+                widget.open();
+            } else {
+                alert('Please initialize the widget first');
+            }
+        }
+
+        function closeWidget() {
+            if (widget) {
+                widget.close();
+            }
+        }
+
+        function toggleWidget() {
+            if (widget) {
+                widget.toggle();
+            }
+        }
+
+        function setTheme(theme) {
+            if (widget) {
+                widget.setTheme(theme);
+                updateStatus(`Theme changed to ${theme}`, 'info');
+            }
+        }
+
+        function setLanguage(lang) {
+            if (widget) {
+                widget.setLanguage(lang);
+                updateStatus(`Language changed to ${lang}`, 'info');
+            }
+        }
+
+        function clearHistory() {
+            if (widget && widget.chatWindow && widget.chatWindow.messageList) {
+                widget.chatWindow.messageList.clear();
+                updateStatus('Message history cleared', 'info');
+            }
+        }
+
+        function destroyWidget() {
+            if (widget) {
+                widget.destroy();
+                widget = null;
+                updateStatus('Widget destroyed', 'warning');
+            }
+        }
+
+        function checkMessages() {
+            if (!widget || !widget.chatWindow) {
+                alert('Widget not initialized');
+                return;
+            }
+
+            const messageList = widget.chatWindow.messageList;
+            if (messageList && messageList.messages) {
+                alert(`Total messages: ${messageList.messages.length}`);
+            } else {
+                alert('No messages found');
+            }
+        }
+
+        function checkState() {
+            if (!widget) {
+                alert('Widget not initialized');
+                return;
+            }
+
+            const state = {
+                isOpen: widget.isOpen,
+                theme: widget.config.theme,
+                language: widget.config.language,
+                hasFloatingButton: !!widget.floatingButton,
+                hasChatWindow: !!widget.chatWindow
+            };
+
+            alert(JSON.stringify(state, null, 2));
+        }
+
+        function testConversation() {
+            // Initialize widget if not already done
+            if (!widget) {
+                initWidget();
+                setTimeout(testConversation, 1000);
+                return;
+            }
+
+            // Open widget first
+            widget.open();
+            console.log('Starting conversation test...');
+
+            const conversation = [
+                { delay: 500, type: 'user', text: 'Hello, AI!' },
+                { delay: 1500, type: 'bot', text: 'Hello! How can I assist you today?' },
+                { delay: 2500, type: 'user', text: 'Can you help me with coding?' },
+                { delay: 3500, type: 'bot', text: 'Of course! I can help with various programming languages and concepts.' },
+                { delay: 4500, type: 'user', text: 'Great, thanks!' },
+                { delay: 5500, type: 'bot', text: 'You\'re welcome! Feel free to ask any specific questions.' }
+            ];
+
+            conversation.forEach(msg => {
+                setTimeout(() => {
+                    if (msg.type === 'user') {
+                        widget.sendMessage(msg.text);
+                    } else {
+                        widget.chatWindow.addMessage({
+                            type: 'bot',
+                            content: msg.text,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }, msg.delay);
+            });
+
+            updateStatus('Running conversation test...', 'info');
+        }
+
+        // Auto-initialize on load
+        window.addEventListener('load', () => {
+            console.log('Page loaded, ready to test widget');
+        });
+    </script>
+</body>
+</html>
