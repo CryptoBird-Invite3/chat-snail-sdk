@@ -1,5 +1,5 @@
 {
-  "name": "ai-chat-widget-sdk",
+  "name": "chat-snail-sdk",
   "version": "1.0.0",
   "description": "Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration",
   "main": "dist/widget.min.js",
@@ -21,12 +21,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/ai-chat-widget-sdk.git"
+    "url": "https://github.com/AI250IA/chat-snail-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/ai-chat-widget-sdk/issues"
+    "url": "https://github.com/AI250IA/chat-snail-sdk/issues"
   },
-  "homepage": "https://github.com/yourusername/ai-chat-widget-sdk#readme",
+  "homepage": "https://github.com/AI250IA/chat-snail-sdk#readme",
   "keywords": [
     "ai",
     "chatbot",
