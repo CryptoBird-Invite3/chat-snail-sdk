@@ -1,5 +1,5 @@
 {
-  "name": "@yourusername/ai-chat-widget-sdk",
+  "name": "ai-chat-widget-sdk",
   "version": "1.0.0",
   "description": "Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration",
   "main": "dist/widget.min.js",
