@@ -1,20 +1,30 @@
 # AI Chat Widget SDK - Production Dockerfile
 FROM node:18-alpine as builder
 
+# 构建参数
+ARG BUILDTIME
+ARG VERSION
+ARG REVISION
+
 # 设置工作目录
 WORKDIR /app
 
-# 复制包文件
+# 复制包文件（利用 Docker 缓存层）
 COPY package*.json ./
 
 # 安装所有依赖（包括 devDependencies 用于构建）
-RUN npm ci && npm cache clean --force
+RUN npm ci --only=production=false && npm cache clean --force
 
 # 复制源代码
 COPY . .
 
 # 构建应用
 RUN npm run build
+
+# 显示构建信息
+RUN echo "Build completed at: ${BUILDTIME}" && \
+    echo "Version: ${VERSION}" && \
+    echo "Revision: ${REVISION}"
 
 # 使用 Nginx 作为生产环境服务器
 FROM nginx:alpine
@@ -182,12 +192,25 @@ EOF
 
 RUN chmod +x /docker-entrypoint.sh
 
+# 构建参数传递到最终镜像
+ARG BUILDTIME
+ARG VERSION
+ARG REVISION
+
 # 元数据标签
 LABEL maintainer="AI Chat Widget SDK"
-LABEL version="1.2.1"
+LABEL version="${VERSION:-1.2.1}"
 LABEL description="AI Chat Widget SDK - Production Docker Image"
 LABEL org.opencontainers.image.source="https://github.com/AI250IA/chat-snail-sdk"
 LABEL org.opencontainers.image.documentation="https://github.com/AI250IA/chat-snail-sdk/blob/main/docs/docker-deployment-ubuntu24.md"
+LABEL org.opencontainers.image.created="${BUILDTIME}"
+LABEL org.opencontainers.image.version="${VERSION}"
+LABEL org.opencontainers.image.revision="${REVISION}"
+LABEL org.opencontainers.image.title="AI Chat Widget SDK"
+LABEL org.opencontainers.image.description="Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration"
+LABEL org.opencontainers.image.url="https://github.com/AI250IA/chat-snail-sdk"
+LABEL org.opencontainers.image.vendor="AI250IA"
+LABEL org.opencontainers.image.licenses="MIT"
 
 # 使用自定义启动脚本
 ENTRYPOINT ["/docker-entrypoint.sh"]

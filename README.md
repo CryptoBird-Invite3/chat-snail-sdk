@@ -62,6 +62,40 @@ const widget = new AIChatWidget({
 }).init();
 ```
 
+### 🐳 Docker Deployment
+
+#### Quick Start with Docker
+```bash
+# Pull and run the official image
+docker run -d \
+  --name ai-widget \
+  -p 8080:80 \
+  -e DIFY_API_KEY=your-api-key \
+  ghcr.io/ai250ia/chat-snail-sdk:latest
+```
+
+#### Docker Compose
+```yaml
+version: '3.8'
+services:
+  ai-widget:
+    image: ghcr.io/ai250ia/chat-snail-sdk:latest
+    ports:
+      - "8080:80"
+    environment:
+      - DIFY_API_KEY=${DIFY_API_KEY}
+      - DIFY_BASE_URL=https://api.dify.ai
+    restart: unless-stopped
+```
+
+#### Available Images
+- **GitHub Container Registry**: `ghcr.io/ai250ia/chat-snail-sdk:latest`
+- **Docker Hub**: `ai250ia/chat-snail-sdk:latest`
+
+Multi-architecture support: `linux/amd64`, `linux/arm64`
+
+📖 [Complete Docker Guide](./docs/docker-images.md) | 🚀 [Ubuntu Deployment Guide](./docs/docker-deployment-ubuntu24.md)
+
 ## 📋 Configuration Options
 
 ```javascript

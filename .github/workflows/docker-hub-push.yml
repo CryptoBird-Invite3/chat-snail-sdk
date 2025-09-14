@@ -1,0 +1,67 @@
+name: 🚀 Push to Docker Hub
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  release:
+    types: [published]
+
+env:
+  DOCKER_HUB_REPO: ai250ia/chat-snail-sdk
+
+jobs:
+  docker-hub-push:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+
+    - name: 🔧 Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: 🔐 Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_TOKEN }}
+
+    - name: 🏷️ Extract metadata for Docker Hub
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.DOCKER_HUB_REPO }}
+        tags: |
+          type=ref,event=branch
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=raw,value=latest,enable={{is_default_branch}}
+        labels: |
+          org.opencontainers.image.title=AI Chat Widget SDK
+          org.opencontainers.image.description=Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration
+          org.opencontainers.image.vendor=AI250IA
+          org.opencontainers.image.url=https://github.com/AI250IA/chat-snail-sdk
+          org.opencontainers.image.documentation=https://github.com/AI250IA/chat-snail-sdk/blob/main/docs/docker-deployment-ubuntu24.md
+
+    - name: 🔨 Build and push to Docker Hub
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        platforms: linux/amd64,linux/arm64
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+    - name: 📝 Update Docker Hub description
+      uses: peter-evans/dockerhub-description@v3
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_TOKEN }}
+        repository: ${{ env.DOCKER_HUB_REPO }}
+        short-description: "Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration"
+        readme-filepath: ./README.md

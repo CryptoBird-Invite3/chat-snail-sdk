@@ -64,10 +64,11 @@ docs/
 *.md
 !README.md
 
-# 开发服务器配置
-webpack.config.js
-*.config.js
+# 开发服务器配置 - 保留构建需要的配置
+# webpack.config.js - 需要保留用于构建
+# *.config.js - 需要保留用于构建
 !package.json
+!webpack.config.js
 
 # 源码映射（生产环境不需要）
 *.map
