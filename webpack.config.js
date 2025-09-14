@@ -46,7 +46,7 @@ module.exports = {
       directory: path.join(__dirname, 'dist'),
     },
     compress: true,
-    port: 4000,
+    port: process.env.DEV_SERVER_PORT || 4000,
     open: true
   }
 };
