@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  # AI Widget 应用服务
+  ai-widget:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: ai-widget
+    restart: unless-stopped
+    ports:
+      - "8080:80"  # 修改为你需要的端口
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./logs:/var/log/nginx  # 日志挂载（可选）
+    networks:
+      - ai-widget-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+    labels:
+      - "com.ai-widget.description=AI Chat Widget SDK"
+      - "com.ai-widget.version=1.2.1"
+
+  # 可选：添加 Traefik 反向代理（用于 HTTPS）
+  traefik:
+    image: traefik:v2.10
+    container_name: ai-widget-traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8081:8080"  # Traefik Dashboard
+    command:
+      - --api.dashboard=true
+      - --api.insecure=true  # 仅用于内网，生产环境请设置认证
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.letsencrypt.acme.email=your-email@example.com  # 修改为你的邮箱
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      # 重定向 HTTP 到 HTTPS
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    networks:
+      - ai-widget-network
+    profiles:
+      - with-https  # 只有在指定 profile 时才启动
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`traefik.your-domain.com`)"  # 修改为你的域名
+      - "traefik.http.routers.traefik.entrypoints=websecure"
+      - "traefik.http.routers.traefik.tls.certresolver=letsencrypt"
+
+  # 可选：Redis 缓存（如果需要）
+  redis:
+    image: redis:7-alpine
+    container_name: ai-widget-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass your_redis_password  # 修改密码
+    volumes:
+      - redis-data:/data
+    networks:
+      - ai-widget-network
+    profiles:
+      - with-cache  # 只有在指定 profile 时才启动
+
+  # 可选：监控服务
+  watchtower:
+    image: containrrr/watchtower
+    container_name: ai-widget-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=3600  # 每小时检查一次更新
+      - WATCHTOWER_INCLUDE_STOPPED=true
+    profiles:
+      - with-monitoring
+
+networks:
+  ai-widget-network:
+    driver: bridge
+    name: ai-widget-network
+
+volumes:
+  redis-data:
+    driver: local
+    name: ai-widget-redis-data
+
+# 使用说明：
+# 1. 基础部署（仅 AI Widget）：
+#    docker-compose up -d ai-widget
+#
+# 2. 带 HTTPS 支持的部署：
+#    docker-compose --profile with-https up -d
+#
+# 3. 完整部署（包含所有服务）：
+#    docker-compose --profile with-https --profile with-cache --profile with-monitoring up -d
+#
+# 4. 查看日志：
+#    docker-compose logs -f ai-widget
+#
+# 5. 停止服务：
+#    docker-compose down
+#
+# 6. 更新服务：
+#    docker-compose build --no-cache
+#    docker-compose up -d --force-recreate
