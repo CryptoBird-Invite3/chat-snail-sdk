@@ -1,6 +1,6 @@
 {
   "name": "chat-snail-sdk",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Modern AI Chatbot Widget SDK with Shadow DOM isolation and Dify.ai integration",
   "main": "dist/widget.min.js",
   "module": "dist/widget.min.js",
