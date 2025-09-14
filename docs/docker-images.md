@@ -4,22 +4,13 @@
 
 ## 📦 可用镜像仓库
 
-### GitHub Container Registry (推荐)
+### GitHub Container Registry
 ```bash
 # 最新版本
 docker pull ghcr.io/ai250ia/chat-snail-sdk:latest
 
 # 指定版本
-docker pull ghcr.io/ai250ia/chat-snail-sdk:v1.2.1
-```
-
-### Docker Hub
-```bash
-# 最新版本
-docker pull ai250ia/chat-snail-sdk:latest
-
-# 指定版本
-docker pull ai250ia/chat-snail-sdk:v1.2.1
+docker pull ghcr.io/ai250ia/chat-snail-sdk:v1.2.2
 ```
 
 ## 🚀 快速启动

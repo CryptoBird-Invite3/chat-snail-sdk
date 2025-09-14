@@ -90,7 +90,6 @@ services:
 
 #### Available Images
 - **GitHub Container Registry**: `ghcr.io/ai250ia/chat-snail-sdk:latest`
-- **Docker Hub**: `ai250ia/chat-snail-sdk:latest`
 
 Multi-architecture support: `linux/amd64`, `linux/arm64`
 
