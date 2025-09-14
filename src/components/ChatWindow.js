@@ -47,6 +47,7 @@ export class ChatWindow extends EventEmitter {
   applyStyles() {
     const position = this.getPositionStyles();
 
+    // Set initial styles
     this.element.style.cssText = `
       position: fixed;
       ${position}
@@ -63,14 +64,24 @@ export class ChatWindow extends EventEmitter {
       z-index: 2;
       opacity: 0;
       transform: translateY(20px);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     `;
+
+    // Store position styles separately to preserve them
+    this.positionStyles = position;
 
     const style = document.createElement('style');
     style.textContent = `
+      .chat-window {
+        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
       .chat-window.show {
-        opacity: 1;
-        transform: translateY(0);
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+
+      .chat-window.no-animation {
+        transition: none !important;
       }
 
       .chat-window.minimized {
@@ -123,10 +134,19 @@ export class ChatWindow extends EventEmitter {
     this.header.on('minimize', () => this.toggleMinimize());
     this.header.on('fullscreen', () => this.toggleFullscreen());
     this.header.on('theme-toggle', () => this.emit('theme-toggle'));
+    this.header.on('language-change', (lang) => {
+      this.updateLanguage();
+      this.emit('language-change', lang);
+    });
 
-    this.inputArea.on('send', (message) => {
-      if (message.trim()) {
-        this.emit('send', message);
+    this.inputArea.on('send', (messageData) => {
+      // Handle both string and object message format
+      const messageText = typeof messageData === 'string' ? messageData : messageData.text;
+      const hasText = messageText && messageText.trim();
+      const hasFiles = typeof messageData === 'object' && messageData.files && messageData.files.length > 0;
+
+      if (hasText || hasFiles) {
+        this.emit('send', messageData);
       }
     });
 
@@ -150,46 +170,44 @@ export class ChatWindow extends EventEmitter {
   show() {
     console.log('[ChatWindow] Showing chat window...');
 
+    // Set flag to indicate window is showing
+    this.isVisible = true;
+
     // Make visible immediately
     this.element.style.display = 'flex';
-    this.element.style.opacity = '0';
-    this.element.style.transform = 'translateY(20px)';
 
-    // Force browser to recalculate styles
-    this.element.offsetHeight;
+    // Force reflow to ensure display change is applied
+    void this.element.offsetHeight;
 
-    // Animate in
+    // Add the show class to handle animation
     requestAnimationFrame(() => {
-      this.element.style.opacity = '1';
-      this.element.style.transform = 'translateY(0)';
       this.element.classList.add('show');
     });
 
-    // Debug: Check actual computed styles
+    // Focus input after animation completes
     setTimeout(() => {
-      const computed = window.getComputedStyle(this.element);
-      console.log('[ChatWindow] Computed styles:', {
-        display: computed.display,
-        opacity: computed.opacity,
-        visibility: computed.visibility,
-        zIndex: computed.zIndex,
-        position: computed.position,
-        width: computed.width,
-        height: computed.height
-      });
-
       if (this.inputArea) {
         this.inputArea.focus();
       }
-    }, 100);
+    }, 350);
   }
 
   hide() {
     console.log('[ChatWindow] Hiding chat window...');
-    this.element.classList.remove('show');
-    setTimeout(() => {
-      this.element.style.display = 'none';
-    }, 300);
+
+    // Set flag to indicate window is hiding
+    this.isVisible = false;
+
+    // Add a check to ensure we're not hiding accidentally
+    if (this.element.classList.contains('show')) {
+      this.element.classList.remove('show');
+      setTimeout(() => {
+        // Double check before hiding - only hide if still not visible
+        if (!this.element.classList.contains('show') && !this.isVisible) {
+          this.element.style.display = 'none';
+        }
+      }, 300);
+    }
   }
 
   toggleMinimize() {
@@ -212,13 +230,27 @@ export class ChatWindow extends EventEmitter {
   }
 
   updateLanguage() {
+    console.log('[ChatWindow] Updating language, current visibility:', this.isVisible);
+
+    // Temporarily disable animations to prevent sliding
+    this.element.classList.add('no-animation');
+
+    // Update the text content
     this.header.updateLanguage();
     this.inputArea.updateLanguage();
+
+    // Re-enable animations after a small delay
+    setTimeout(() => {
+      this.element.classList.remove('no-animation');
+    }, 50);
   }
 
   handleSend(message) {
-    this.inputArea.setValue(message);
-    this.inputArea.handleSend();
+    // Only handle string messages for programmatic sending
+    if (typeof message === 'string') {
+      this.inputArea.setValue(message);
+      this.inputArea.handleSend();
+    }
   }
 
   destroy() {

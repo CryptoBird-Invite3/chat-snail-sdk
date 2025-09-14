@@ -22,17 +22,34 @@ export class Message {
   getMessageContent() {
     const avatar = this.getAvatar();
     const content = this.formatContent(this.data.content);
+    const images = this.renderImages();
     const time = this.formatTime(this.data.timestamp);
 
     return `
       <div class="message-avatar">${avatar}</div>
       <div class="message-content">
-        <div class="message-bubble">
-          ${content}
-        </div>
+        ${images ? `<div class="message-images">${images}</div>` : ''}
+        ${content ? `<div class="message-bubble">${content}</div>` : ''}
         <div class="message-time">${time}</div>
       </div>
     `;
+  }
+
+  renderImages() {
+    if (!this.data.images || this.data.images.length === 0) {
+      return '';
+    }
+
+    return this.data.images.map(image => {
+      const imageUrl = typeof image === 'string' ? image : image.url;
+      const altText = typeof image === 'object' && image.alt ? image.alt : 'Image';
+
+      return `
+        <div class="message-image">
+          <img src="${imageUrl}" alt="${altText}" loading="lazy" />
+        </div>
+      `;
+    }).join('');
   }
 
   getAvatar() {

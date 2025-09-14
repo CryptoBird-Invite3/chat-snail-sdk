@@ -10,6 +10,9 @@ export class InputArea extends EventEmitter {
     this.sendButton = null;
     this.isTyping = false;
     this.typingTimer = null;
+    this.attachedFiles = [];
+    this.maxFiles = 10;
+    this.maxFileSize = 15 * 1024 * 1024; // 15MB
   }
 
   render() {
@@ -28,22 +31,23 @@ export class InputArea extends EventEmitter {
 
   getInputContent() {
     return `
+      <div class="file-preview-area"></div>
       <div class="input-container">
-        ${this.config.enableFileUpload ? `
-          <button class="attach-button" aria-label="Attach file">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-            </svg>
-          </button>
-        ` : ''}
+        <button class="image-button" aria-label="${i18n.t('uploadImage')}" title="${i18n.t('uploadImage')}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </button>
         <textarea
           class="input-field"
-          placeholder="${this.config.placeholder}"
+          placeholder="${i18n.t('placeholder')}"
           maxlength="${this.config.maxMessageLength}"
           rows="1"
         ></textarea>
         ${this.config.enableVoiceInput ? `
-          <button class="voice-button" aria-label="Voice input">
+          <button class="voice-button" aria-label="${i18n.t('voiceInput')}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -52,7 +56,7 @@ export class InputArea extends EventEmitter {
             </svg>
           </button>
         ` : ''}
-        <button class="send-button" aria-label="Send message">
+        <button class="send-button" aria-label="${i18n.t('sendMessage')}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <line x1="22" y1="2" x2="11" y2="13"/>
             <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -110,7 +114,8 @@ export class InputArea extends EventEmitter {
 
       .send-button,
       .attach-button,
-      .voice-button {
+      .voice-button,
+      .image-button {
         width: 36px;
         height: 36px;
         border-radius: 50%;
@@ -126,15 +131,83 @@ export class InputArea extends EventEmitter {
       }
 
       .attach-button,
-      .voice-button {
+      .voice-button,
+      .image-button {
         background: transparent;
         color: var(--text-secondary);
       }
 
       .attach-button:hover,
-      .voice-button:hover {
+      .voice-button:hover,
+      .image-button:hover {
         background: var(--bg-tertiary);
         color: var(--text-primary);
+      }
+
+      .file-preview-area {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        max-height: 120px;
+        overflow-y: auto;
+      }
+
+      .file-preview-area:empty {
+        display: none;
+      }
+
+      .file-preview-item {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--border-color);
+        background: var(--bg-secondary);
+      }
+
+      .file-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .file-preview-item .file-name {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        font-size: 10px;
+        padding: 2px 4px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .file-preview-item .remove-file {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(244, 67, 54, 0.9);
+        color: white;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .file-preview-item .remove-file:hover {
+        background: #f44336;
       }
 
       .send-button:hover {
@@ -186,9 +259,9 @@ export class InputArea extends EventEmitter {
     this.textarea.addEventListener('keydown', (e) => this.handleKeyDown(e));
     this.sendButton.addEventListener('click', () => this.handleSend());
 
-    const attachBtn = this.element.querySelector('.attach-button');
-    if (attachBtn) {
-      attachBtn.addEventListener('click', () => this.handleAttach());
+    const imageBtn = this.element.querySelector('.image-button');
+    if (imageBtn) {
+      imageBtn.addEventListener('click', () => this.handleImageUpload());
     }
 
     const voiceBtn = this.element.querySelector('.voice-button');
@@ -222,7 +295,7 @@ export class InputArea extends EventEmitter {
       counter.classList.add('warning');
     }
 
-    this.sendButton.disabled = length === 0 || length > this.config.maxMessageLength;
+    this.updateSendButtonState();
   }
 
   handleTyping() {
@@ -247,23 +320,110 @@ export class InputArea extends EventEmitter {
 
   handleSend() {
     const message = this.textarea.value.trim();
-    if (message && message.length <= this.config.maxMessageLength) {
-      this.emit('send', message);
+    if (message || this.attachedFiles.length > 0) {
+      if (!message && this.attachedFiles.length > 0) {
+        // Send with files only
+        this.emit('send', { text: '', files: this.attachedFiles });
+      } else if (message.length <= this.config.maxMessageLength) {
+        // Send with message and optional files
+        this.emit('send', { text: message, files: this.attachedFiles });
+      }
       this.clear();
+      this.clearFiles();
     }
   }
 
-  handleAttach() {
+  handleImageUpload() {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*,.pdf,.doc,.docx,.txt';
+    input.accept = 'image/png,image/jpeg,image/jpg,image/webp,image/gif';
+    input.multiple = true;
     input.onchange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        this.emit('file', file);
-      }
+      const files = Array.from(e.target.files);
+      this.addFiles(files);
     };
     input.click();
+  }
+
+
+  addFiles(files) {
+    const validImageTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+
+    files.forEach(file => {
+      // Check file count
+      if (this.attachedFiles.length >= this.maxFiles) {
+        this.emit('error', i18n.t('tooManyFiles'));
+        return;
+      }
+
+      // Check file size
+      if (file.size > this.maxFileSize) {
+        this.emit('error', i18n.t('fileTooLarge'));
+        return;
+      }
+
+      // Check file type
+      if (!validImageTypes.includes(file.type)) {
+        this.emit('error', i18n.t('unsupportedFileType'));
+        return;
+      }
+
+      // Add file to attached files
+      this.attachedFiles.push(file);
+      this.displayFilePreview(file);
+    });
+
+    // Update send button state
+    this.updateSendButtonState();
+  }
+
+  displayFilePreview(file) {
+    const previewArea = this.element.querySelector('.file-preview-area');
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      const previewItem = document.createElement('div');
+      previewItem.className = 'file-preview-item';
+      previewItem.dataset.fileName = file.name;
+
+      previewItem.innerHTML = `
+        <img src="${e.target.result}" alt="${file.name}">
+        <div class="file-name">${file.name}</div>
+        <button class="remove-file" aria-label="Remove file">×</button>
+      `;
+
+      const removeBtn = previewItem.querySelector('.remove-file');
+      removeBtn.addEventListener('click', () => {
+        this.removeFile(file);
+        previewItem.remove();
+      });
+
+      previewArea.appendChild(previewItem);
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  removeFile(file) {
+    const index = this.attachedFiles.indexOf(file);
+    if (index > -1) {
+      this.attachedFiles.splice(index, 1);
+    }
+    this.updateSendButtonState();
+  }
+
+  clearFiles() {
+    this.attachedFiles = [];
+    const previewArea = this.element.querySelector('.file-preview-area');
+    if (previewArea) {
+      previewArea.innerHTML = '';
+    }
+  }
+
+  updateSendButtonState() {
+    const hasText = this.textarea.value.trim().length > 0;
+    const hasFiles = this.attachedFiles.length > 0;
+    this.sendButton.disabled = !hasText && !hasFiles;
   }
 
   handleVoice() {
@@ -296,7 +456,29 @@ export class InputArea extends EventEmitter {
   }
 
   updateLanguage() {
-    this.textarea.placeholder = this.config.placeholder;
+    this.textarea.placeholder = i18n.t('placeholder');
+
+    // Update button tooltips
+    const imageBtn = this.element.querySelector('.image-button');
+    if (imageBtn) {
+      imageBtn.setAttribute('aria-label', i18n.t('uploadImage'));
+      imageBtn.setAttribute('title', i18n.t('uploadImage'));
+    }
+
+    const attachBtn = this.element.querySelector('.attach-button');
+    if (attachBtn) {
+      attachBtn.setAttribute('aria-label', i18n.t('attachFile'));
+    }
+
+    const voiceBtn = this.element.querySelector('.voice-button');
+    if (voiceBtn) {
+      voiceBtn.setAttribute('aria-label', i18n.t('voiceInput'));
+    }
+
+    const sendBtn = this.element.querySelector('.send-button');
+    if (sendBtn) {
+      sendBtn.setAttribute('aria-label', i18n.t('sendMessage'));
+    }
   }
 
   destroy() {

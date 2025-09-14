@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Test - 语言测试 | Chat Snail SDK</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .language-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .lang-btn {
+            padding: 12px 24px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+            color: #2d3748;
+            font-size: 1.1em;
+        }
+
+        .feature-card p {
+            color: #4a5568;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #667eea;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .status {
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #cbd5e0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .flag {
+            font-size: 24px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Multi-Language Support Test</h1>
+            <p>中英文切换测试 | Test language switching functionality</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎌 Select Language / 选择语言</h2>
+            <div class="language-buttons">
+                <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+                    <span class="flag">🇬🇧</span>English
+                </button>
+                <button class="lang-btn" data-lang="zh" onclick="setLanguage('zh')">
+                    <span class="flag">🇨🇳</span>中文
+                </button>
+                <button class="lang-btn" data-lang="es" onclick="setLanguage('es')">
+                    <span class="flag">🇪🇸</span>Español
+                </button>
+                <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">
+                    <span class="flag">🇫🇷</span>Français
+                </button>
+                <button class="lang-btn" data-lang="ja" onclick="setLanguage('ja')">
+                    <span class="flag">🇯🇵</span>日本語
+                </button>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🔄 Automatic Detection</h3>
+                    <p>The widget automatically detects your browser language on first load.</p>
+                    <p>小部件会在首次加载时自动检测您的浏览器语言。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>💾 Persistent Preference</h3>
+                    <p>Your language choice is saved and remembered for next time.</p>
+                    <p>您的语言选择会被保存并在下次访问时记住。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎨 Full UI Translation</h3>
+                    <p>All UI elements including buttons, labels, and messages are translated.</p>
+                    <p>所有UI元素包括按钮、标签和消息都会被翻译。</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🚀 Instant Switch</h3>
+                    <p>Language changes are applied instantly without page reload.</p>
+                    <p>语言切换即时生效，无需刷新页面。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎮 Widget Controls / 控件</h2>
+            <div class="controls">
+                <button class="btn" onclick="initWidget()">Initialize Widget / 初始化</button>
+                <button class="btn" onclick="openChat()">Open Chat / 打开聊天</button>
+                <button class="btn" onclick="closeChat()">Close Chat / 关闭聊天</button>
+                <button class="btn" onclick="destroyWidget()">Destroy / 销毁</button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>💻 Code Example / 代码示例</h2>
+            <div class="code-block">
+// Initialize with specific language
+const widget = new AIChatWidget({
+    language: 'zh',  // Set to Chinese
+    // ... other config
+}).init();
+
+// Change language dynamically
+widget.setLanguage('en');
+
+// Listen to language changes
+widget.on('language-change', (lang) => {
+    console.log('Language changed to:', lang);
+});
+
+// Supported languages
+// en - English
+// zh - 中文 (Chinese)
+// es - Español (Spanish)
+// fr - Français (French)
+// ja - 日本語 (Japanese)
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 Status / 状态</h2>
+            <div class="status">
+                <div class="status-item">
+                    <span>Current Language / 当前语言:</span>
+                    <span class="status-value" id="status-lang">Not initialized</span>
+                </div>
+                <div class="status-item">
+                    <span>Browser Language / 浏览器语言:</span>
+                    <span class="status-value" id="status-browser">[detecting...]</span>
+                </div>
+                <div class="status-item">
+                    <span>Widget Status / 组件状态:</span>
+                    <span class="status-value" id="status-widget">Not initialized</span>
+                </div>
+                <div class="status-item">
+                    <span>Chat Open / 聊天开启:</span>
+                    <span class="status-value" id="status-open">No</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the widget SDK -->
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+
+        // Show browser language
+        document.getElementById('status-browser').textContent = navigator.language;
+
+        // Update active language button
+        function updateLanguageButtons(lang) {
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function setLanguage(lang) {
+            if (!widget) {
+                alert('Please initialize the widget first! / 请先初始化组件！');
+                return;
+            }
+            widget.setLanguage(lang);
+            updateLanguageButtons(lang);
+            document.getElementById('status-lang').textContent = getLanguageName(lang);
+        }
+
+        function getLanguageName(lang) {
+            const names = {
+                en: 'English',
+                zh: '中文',
+                es: 'Español',
+                fr: 'Français',
+                ja: '日本語'
+            };
+            return names[lang] || lang;
+        }
+
+        function initWidget() {
+            if (widget) {
+                alert('Widget already initialized! / 组件已初始化！');
+                return;
+            }
+
+            widget = new AIChatWidget({
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                title: 'AI Assistant',
+                subtitle: 'Powered by AI',
+                welcomeMessage: 'Hello! How can I help you today?',
+                placeholder: 'Type your message...',
+                theme: 'light',
+                position: 'bottom-right',
+                enableFileUpload: true,
+                enableDrag: true,
+                persistConversation: true
+            }).init();
+
+            // Event listeners
+            widget.on('init', () => {
+                document.getElementById('status-widget').textContent = 'Initialized / 已初始化';
+                const currentLang = widget.config.language;
+                document.getElementById('status-lang').textContent = getLanguageName(currentLang);
+                updateLanguageButtons(currentLang);
+                console.log('Widget initialized with language:', currentLang);
+            });
+
+            widget.on('open', () => {
+                document.getElementById('status-open').textContent = 'Yes / 是';
+            });
+
+            widget.on('close', () => {
+                document.getElementById('status-open').textContent = 'No / 否';
+            });
+
+            widget.on('language-change', (lang) => {
+                console.log('Language changed to:', lang);
+                document.getElementById('status-lang').textContent = getLanguageName(lang);
+                updateLanguageButtons(lang);
+            });
+
+            // Auto-open after initialization
+            setTimeout(() => {
+                widget.open();
+            }, 500);
+        }
+
+        function openChat() {
+            if (!widget) {
+                alert('Please initialize the widget first! / 请先初始化组件！');
+                return;
+            }
+            widget.open();
+        }
+
+        function closeChat() {
+            if (!widget) {
+                alert('Please initialize the widget first! / 请先初始化组件！');
+                return;
+            }
+            widget.close();
+        }
+
+        function destroyWidget() {
+            if (!widget) {
+                alert('Widget not initialized! / 组件未初始化！');
+                return;
+            }
+            widget.destroy();
+            widget = null;
+            document.getElementById('status-widget').textContent = 'Not initialized / 未初始化';
+            document.getElementById('status-open').textContent = 'No / 否';
+            document.getElementById('status-lang').textContent = 'Not initialized';
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        // Auto-initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(initWidget, 1000);
+        });
+    </script>
+</body>
+</html>

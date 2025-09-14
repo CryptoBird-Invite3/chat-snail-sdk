@@ -1,12 +1,14 @@
 export const defaultConfig = {
   position: 'bottom-right',
   theme: 'light',
-  language: 'en',
+  language: 'zh',
   welcomeMessage: 'Hello! How can I help you today?',
   placeholder: 'Type your message...',
   title: 'AI Assistant',
   subtitle: 'Powered by AI',
   buttonIcon: '💬',
+  buttonCustomIcon: null, // Custom SVG string or image URL
+  buttonIconType: 'default', // 'default', 'emoji', 'svg', 'image'
   userAvatar: null,
   botAvatar: '🤖',
   primaryColor: '#007bff',
@@ -23,7 +25,7 @@ export const defaultConfig = {
   },
   enableDrag: true,
   enableResize: false,
-  enableFileUpload: false,
+  enableFileUpload: true,
   enableVoiceInput: false,
   maxMessageLength: 1000,
   autoOpen: false,

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Icon Demo - Chat Snail SDK</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .icon-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .icon-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .icon-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .icon-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .icon-preview {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .icon-preview img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .icon-preview svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .icon-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .icon-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .code-example {
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        textarea.custom-input {
+            min-height: 150px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 自定义图标演示</h1>
+            <p>Custom Icon Options for Chat Widget</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>选择图标类型 / Choose Icon Type</h2>
+
+            <div class="icon-options">
+                <div class="icon-card" onclick="setIconType('default')">
+                    <div class="icon-preview" id="default-preview">
+                        <span>🤖</span>
+                    </div>
+                    <div class="icon-label">默认动画</div>
+                    <div class="icon-desc">Default animated robot</div>
+                </div>
+
+                <div class="icon-card" onclick="setIconType('emoji')">
+                    <div class="icon-preview">
+                        <span>🐼</span>
+                    </div>
+                    <div class="icon-label">Emoji 表情</div>
+                    <div class="icon-desc">Use any emoji</div>
+                </div>
+
+                <div class="icon-card" onclick="setIconType('gif')">
+                    <div class="icon-preview">
+                        <img src="https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif" alt="GIF">
+                    </div>
+                    <div class="icon-label">GIF 动图</div>
+                    <div class="icon-desc">Animated GIF</div>
+                </div>
+
+                <div class="icon-card" onclick="setIconType('svg')">
+                    <div class="icon-preview">
+                        <svg viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" fill="#f472b6"/>
+                            <circle cx="35" cy="40" r="5" fill="white"/>
+                            <circle cx="65" cy="40" r="5" fill="white"/>
+                            <path d="M 30 60 Q 50 70 70 60" stroke="white" stroke-width="3" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="icon-label">自定义 SVG</div>
+                    <div class="icon-desc">Custom SVG design</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="applySelectedIcon()">应用选中的图标 / Apply Selected Icon</button>
+                <button class="btn" onclick="resetWidget()">重置组件 / Reset Widget</button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎯 自定义 SVG 或图片 URL / Custom SVG or Image URL</h2>
+
+            <label>输入 SVG 代码 / Enter SVG Code:</label>
+            <textarea class="custom-input" id="custom-svg" placeholder='<svg viewBox="0 0 100 100">...</svg>'></textarea>
+
+            <label>或输入图片 URL / Or Enter Image URL:</label>
+            <input type="text" class="custom-input" id="custom-url" placeholder="https://example.com/icon.gif">
+
+            <button class="btn" onclick="applyCustomIcon()">应用自定义图标 / Apply Custom Icon</button>
+        </div>
+
+        <div class="demo-section">
+            <h2>💻 代码示例 / Code Examples</h2>
+
+            <h3>1. 使用默认动画图标 / Use Default Animated Icon</h3>
+            <div class="code-example">
+<span class="code-comment">// 默认会显示可爱的动画机器人</span>
+const widget = new AIChatWidget({
+    buttonIcon: '💬',  <span class="code-comment">// 或 '🤖'</span>
+    // ... other config
+}).init();
+            </div>
+
+            <h3>2. 使用自定义 Emoji / Use Custom Emoji</h3>
+            <div class="code-example">
+const widget = new AIChatWidget({
+    buttonIcon: '🐼',  <span class="code-comment">// 任何 emoji</span>
+    // ... other config
+}).init();
+            </div>
+
+            <h3>3. 使用自定义 GIF 或图片 / Use Custom GIF or Image</h3>
+            <div class="code-example">
+const widget = new AIChatWidget({
+    buttonCustomIcon: 'https://example.com/cute-animation.gif',
+    buttonIconType: 'image',  <span class="code-comment">// 可选，会自动检测</span>
+    // ... other config
+}).init();
+            </div>
+
+            <h3>4. 使用自定义 SVG / Use Custom SVG</h3>
+            <div class="code-example">
+const widget = new AIChatWidget({
+    buttonCustomIcon: `&lt;svg viewBox="0 0 100 100"&gt;
+        &lt;circle cx="50" cy="50" r="40" fill="#60a5fa"/&gt;
+        &lt;!-- Your custom SVG content --&gt;
+    &lt;/svg&gt;`,
+    buttonIconType: 'svg',  <span class="code-comment">// 可选，会自动检测</span>
+    // ... other config
+}).init();
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎨 预设动画效果 / Preset Animations</h2>
+            <p>默认动画机器人包含以下效果 / Default animated robot includes:</p>
+            <ul>
+                <li>👀 眨眼动画 / Blinking eyes</li>
+                <li>👋 挥手动作 / Waving hand</li>
+                <li>💡 天线发光 / Glowing antenna</li>
+                <li>💬 漂浮气泡 / Floating bubbles</li>
+                <li>😊 悬停笑容 / Hover smile</li>
+                <li>🎈 浮动效果 / Floating effect</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let selectedType = 'default';
+
+        const iconConfigs = {
+            default: {
+                buttonIcon: '💬'
+            },
+            emoji: {
+                buttonIcon: '🐼'
+            },
+            gif: {
+                buttonCustomIcon: 'https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif',
+                buttonIconType: 'image'
+            },
+            svg: {
+                buttonCustomIcon: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="40" fill="#f472b6"/>
+                    <circle cx="35" cy="40" r="5" fill="white"/>
+                    <circle cx="65" cy="40" r="5" fill="white"/>
+                    <path d="M 30 60 Q 50 70 70 60" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`,
+                buttonIconType: 'svg'
+            }
+        };
+
+        function setIconType(type) {
+            selectedType = type;
+            document.querySelectorAll('.icon-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        function applySelectedIcon() {
+            resetWidget();
+
+            const config = {
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                theme: 'light',
+                position: 'bottom-right',
+                ...iconConfigs[selectedType]
+            };
+
+            widget = new AIChatWidget(config).init();
+
+            console.log(`Applied ${selectedType} icon configuration`);
+        }
+
+        function applyCustomIcon() {
+            resetWidget();
+
+            const svgCode = document.getElementById('custom-svg').value.trim();
+            const imageUrl = document.getElementById('custom-url').value.trim();
+
+            const config = {
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                theme: 'light',
+                position: 'bottom-right'
+            };
+
+            if (svgCode) {
+                config.buttonCustomIcon = svgCode;
+                config.buttonIconType = 'svg';
+                console.log('Applied custom SVG icon');
+            } else if (imageUrl) {
+                config.buttonCustomIcon = imageUrl;
+                config.buttonIconType = 'image';
+                console.log('Applied custom image URL');
+            } else {
+                alert('请输入 SVG 代码或图片 URL / Please enter SVG code or image URL');
+                return;
+            }
+
+            widget = new AIChatWidget(config).init();
+        }
+
+        function resetWidget() {
+            if (widget) {
+                widget.destroy();
+                widget = null;
+            }
+        }
+
+        // Auto-initialize with default icon on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                applySelectedIcon();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

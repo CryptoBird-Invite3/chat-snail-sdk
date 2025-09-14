@@ -135,6 +135,33 @@ export class MessageList extends EventEmitter {
         font-size: 0.9em;
       }
 
+      .message-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .message-image {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .message-image:hover {
+        transform: scale(1.02);
+      }
+
+      .message-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
       .message-time {
         font-size: 11px;
         color: var(--text-tertiary);

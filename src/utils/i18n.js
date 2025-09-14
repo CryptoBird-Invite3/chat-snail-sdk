@@ -7,8 +7,12 @@ const translations = {
     close: 'Close',
     minimize: 'Minimize',
     fullscreen: 'Fullscreen',
+    maximize: 'Maximize',
+    restore: 'Restore',
     themeToggle: 'Toggle theme',
+    languageToggle: 'Language',
     attachFile: 'Attach file',
+    uploadImage: 'Upload image',
     voiceInput: 'Voice input',
     typing: 'Typing...',
     online: 'Online',
@@ -22,7 +26,30 @@ const translations = {
     welcomeMessage: 'Hello! How can I help you today?',
     connectionError: 'Connection error. Please check your internet.',
     apiKeyWarning: 'Warning: API key should not be exposed in frontend!',
-    securityNotice: 'For security, implement server-side API handling.'
+    securityNotice: 'For security, implement server-side API handling.',
+    fileUploadError: 'File upload failed',
+    fileTooLarge: 'File is too large. Maximum size is 15MB',
+    tooManyFiles: 'Maximum 10 files allowed',
+    unsupportedFileType: 'Unsupported file type',
+    removeFile: 'Remove file',
+    imageMessage: 'Image message',
+    sendMessage: 'Send message',
+    newMessage: 'New message',
+    clearChat: 'Clear chat',
+    confirmClear: 'Are you sure you want to clear the chat history?',
+    yes: 'Yes',
+    no: 'No',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    loading: 'Loading...',
+    retry: 'Retry',
+    copy: 'Copy',
+    copied: 'Copied!',
+    dragDropFiles: 'Drag and drop files here',
+    or: 'or',
+    browseFiles: 'Browse files',
+    supportedFormats: 'Supported: PNG, JPG, JPEG, WebP, GIF',
+    maxFileSize: 'Max size: 15MB per file'
   },
   zh: {
     title: 'AI 助手',
@@ -32,8 +59,12 @@ const translations = {
     close: '关闭',
     minimize: '最小化',
     fullscreen: '全屏',
+    maximize: '最大化',
+    restore: '还原',
     themeToggle: '切换主题',
+    languageToggle: '语言',
     attachFile: '附加文件',
+    uploadImage: '上传图片',
     voiceInput: '语音输入',
     typing: '正在输入...',
     online: '在线',
@@ -47,7 +78,30 @@ const translations = {
     welcomeMessage: '你好！有什么可以帮助你的吗？',
     connectionError: '连接错误。请检查网络。',
     apiKeyWarning: '警告：API密钥不应在前端暴露！',
-    securityNotice: '为了安全，请实现服务器端API处理。'
+    securityNotice: '为了安全，请实现服务器端API处理。',
+    fileUploadError: '文件上传失败',
+    fileTooLarge: '文件太大。最大支持15MB',
+    tooManyFiles: '最多支持10个文件',
+    unsupportedFileType: '不支持的文件类型',
+    removeFile: '移除文件',
+    imageMessage: '图片消息',
+    sendMessage: '发送消息',
+    newMessage: '新消息',
+    clearChat: '清空聊天',
+    confirmClear: '确定要清空聊天记录吗？',
+    yes: '是',
+    no: '否',
+    cancel: '取消',
+    confirm: '确认',
+    loading: '加载中...',
+    retry: '重试',
+    copy: '复制',
+    copied: '已复制！',
+    dragDropFiles: '拖拽文件到这里',
+    or: '或',
+    browseFiles: '浏览文件',
+    supportedFormats: '支持格式：PNG、JPG、JPEG、WebP、GIF',
+    maxFileSize: '单个文件最大：15MB'
   },
   es: {
     title: 'Asistente IA',
@@ -128,13 +182,41 @@ const translations = {
 
 class I18n {
   constructor() {
-    this.currentLanguage = 'en';
+    // Try to load saved language preference or detect browser language
+    this.currentLanguage = this.loadLanguagePreference();
     this.translations = translations;
+    this.listeners = [];
+  }
+
+  loadLanguagePreference() {
+    // First try localStorage
+    const saved = localStorage.getItem('widget-language');
+    if (saved && translations[saved]) {
+      return saved;
+    }
+
+    // Then try browser language
+    const browserLang = navigator.language.toLowerCase();
+    if (browserLang.startsWith('zh')) {
+      return 'zh';
+    } else if (browserLang.startsWith('es')) {
+      return 'es';
+    } else if (browserLang.startsWith('fr')) {
+      return 'fr';
+    } else if (browserLang.startsWith('ja')) {
+      return 'ja';
+    }
+
+    // Default to Chinese instead of English
+    return 'zh';
   }
 
   setLanguage(lang) {
     if (this.translations[lang]) {
       this.currentLanguage = lang;
+      localStorage.setItem('widget-language', lang);
+      // Notify all listeners of language change
+      this.listeners.forEach(listener => listener(lang));
     }
   }
 
@@ -152,6 +234,28 @@ class I18n {
 
   getAvailableLanguages() {
     return Object.keys(this.translations);
+  }
+
+  getLanguageLabel(lang) {
+    const labels = {
+      en: 'English',
+      zh: '中文',
+      es: 'Español',
+      fr: 'Français',
+      ja: '日本語'
+    };
+    return labels[lang] || lang;
+  }
+
+  onLanguageChange(listener) {
+    this.listeners.push(listener);
+  }
+
+  offLanguageChange(listener) {
+    const index = this.listeners.indexOf(listener);
+    if (index > -1) {
+      this.listeners.splice(index, 1);
+    }
   }
 }
 

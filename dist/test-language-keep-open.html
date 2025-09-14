@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语言切换测试 - 窗口保持打开</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .status {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        .status-value {
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        .warning {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ff9800;
+        }
+        .success {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 语言切换测试 - 窗口保持打开</h1>
+
+        <div class="test-section">
+            <h2>测试目标</h2>
+            <p>验证语言切换后聊天窗口保持打开状态，不会意外关闭。</p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ 测试步骤：</strong>
+            <ol>
+                <li>点击"初始化并打开聊天"按钮</li>
+                <li>聊天窗口将自动打开</li>
+                <li>点击窗口顶部的语言按钮（显示"中"或"EN"）</li>
+                <li>从下拉菜单选择不同的语言</li>
+                <li>窗口应该保持打开状态 ✅</li>
+                <li>所有文字应该立即切换到新语言 ✅</li>
+            </ol>
+        </div>
+
+        <div>
+            <button class="btn" onclick="initAndOpen()">初始化并打开聊天</button>
+            <button class="btn" onclick="testLanguageSwitch()">程序化切换语言</button>
+            <button class="btn" onclick="checkWindowStatus()">检查窗口状态</button>
+            <button class="btn" onclick="resetWidget()">重置组件</button>
+        </div>
+
+        <div class="status">
+            <h3>当前状态</h3>
+            <div class="status-item">
+                <span>组件状态：</span>
+                <span class="status-value" id="widget-status">未初始化</span>
+            </div>
+            <div class="status-item">
+                <span>窗口状态：</span>
+                <span class="status-value" id="window-status">关闭</span>
+            </div>
+            <div class="status-item">
+                <span>当前语言：</span>
+                <span class="status-value" id="current-lang">-</span>
+            </div>
+            <div class="status-item">
+                <span>语言切换次数：</span>
+                <span class="status-value" id="switch-count">0</span>
+            </div>
+        </div>
+
+        <div class="success" id="success-msg" style="display: none;">
+            <strong>✅ 测试成功！</strong>
+            <p>语言已切换，窗口保持打开状态。</p>
+        </div>
+
+        <div class="test-section">
+            <h3>预期行为</h3>
+            <ul>
+                <li>✅ 点击语言按钮时，下拉菜单正常显示</li>
+                <li>✅ 选择新语言后，界面文字立即更新</li>
+                <li>✅ 语言切换过程中，聊天窗口始终保持打开</li>
+                <li>✅ 标题从 "AI Assistant" 变为 "AI 助手"（或反之）</li>
+                <li>✅ 副标题从 "Powered by AI" 变为 "由 AI 驱动"（或反之）</li>
+                <li>✅ 输入框提示文字也会相应更新</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let switchCount = 0;
+        let isOpen = false;
+
+        function initAndOpen() {
+            if (widget) {
+                alert('组件已初始化！');
+                return;
+            }
+
+            widget = new AIChatWidget({
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                theme: 'light',
+                position: 'bottom-right',
+                language: 'zh', // 默认中文
+                title: 'AI Assistant',
+                subtitle: 'Powered by AI'
+            }).init();
+
+            // 监听事件
+            widget.on('init', () => {
+                document.getElementById('widget-status').textContent = '已初始化';
+                document.getElementById('current-lang').textContent = widget.config.language;
+                console.log('Widget initialized');
+            });
+
+            widget.on('open', () => {
+                isOpen = true;
+                document.getElementById('window-status').textContent = '打开';
+                console.log('Window opened');
+            });
+
+            widget.on('close', () => {
+                isOpen = false;
+                document.getElementById('window-status').textContent = '关闭';
+                console.log('Window closed');
+            });
+
+            widget.on('language-change', (lang) => {
+                switchCount++;
+                document.getElementById('current-lang').textContent = lang;
+                document.getElementById('switch-count').textContent = switchCount;
+
+                // 检查窗口是否仍然打开
+                setTimeout(() => {
+                    if (isOpen) {
+                        document.getElementById('success-msg').style.display = 'block';
+                        console.log('✅ Language changed to:', lang, 'Window still open!');
+                    } else {
+                        alert('❌ 窗口意外关闭了！这是一个bug。');
+                    }
+                }, 100);
+            });
+
+            // 自动打开窗口
+            setTimeout(() => {
+                widget.open();
+            }, 500);
+        }
+
+        function testLanguageSwitch() {
+            if (!widget) {
+                alert('请先初始化组件！');
+                return;
+            }
+
+            // 切换语言
+            const currentLang = widget.config.language;
+            const newLang = currentLang === 'zh' ? 'en' : 'zh';
+
+            console.log('Switching language from', currentLang, 'to', newLang);
+            widget.setLanguage(newLang);
+
+            // 验证窗口状态
+            setTimeout(() => {
+                checkWindowStatus();
+            }, 200);
+        }
+
+        function checkWindowStatus() {
+            if (!widget) {
+                alert('请先初始化组件！');
+                return;
+            }
+
+            const status = isOpen ? '✅ 窗口打开' : '❌ 窗口关闭';
+            alert(`当前状态：\n${status}\n语言：${widget.config.language}\n切换次数：${switchCount}`);
+        }
+
+        function resetWidget() {
+            if (widget) {
+                widget.destroy();
+                widget = null;
+                isOpen = false;
+                switchCount = 0;
+                document.getElementById('widget-status').textContent = '未初始化';
+                document.getElementById('window-status').textContent = '关闭';
+                document.getElementById('current-lang').textContent = '-';
+                document.getElementById('switch-count').textContent = '0';
+                document.getElementById('success-msg').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 A modern, customizable AI chatbot widget SDK with Shadow DOM isolation. Perfect for integrating AI-powered chat functionality into any website while maintaining complete style isolation and security.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Size](https://img.shields.io/badge/size-<50KB-orange)
 
@@ -14,6 +14,7 @@ A modern, customizable AI chatbot widget SDK with Shadow DOM isolation. Perfect 
 - **📱 Responsive Design** - Works seamlessly on desktop and mobile
 - **🎯 Draggable Interface** - Move the chat window anywhere on screen
 - **💾 Persistent Conversations** - LocalStorage integration for chat history
+- **📸 Image Upload Support** - Send images with messages (PNG, JPG, WebP, GIF)
 - **⚡ Lightweight** - Less than 50KB minified
 - **🔐 Security First** - Built-in API key security warnings
 - **🎬 Smooth Animations** - Professional transitions and effects

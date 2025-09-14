@@ -28,7 +28,13 @@ export class WidgetCore extends EventEmitter {
       });
     }
 
-    i18n.setLanguage(config.language);
+    // Initialize i18n with saved preference or config
+    if (config.language) {
+      i18n.setLanguage(config.language);
+    } else {
+      // Use the already loaded preference from i18n constructor
+      this.config.language = i18n.getCurrentLanguage();
+    }
   }
 
   init() {
@@ -119,6 +125,7 @@ export class WidgetCore extends EventEmitter {
     this.chatWindow.on('minimize', () => this.minimize());
     this.chatWindow.on('send', (message) => this.handleSendMessage(message));
     this.chatWindow.on('theme-toggle', () => this.toggleTheme());
+    this.chatWindow.on('language-change', (lang) => this.setLanguage(lang));
   }
 
   loadConversationHistory() {
@@ -176,10 +183,44 @@ export class WidgetCore extends EventEmitter {
     this.close();
   }
 
-  async handleSendMessage(message) {
+  async handleSendMessage(messageData) {
+    // Handle both string and object message format
+    const isStringMessage = typeof messageData === 'string';
+    const messageText = isStringMessage ? messageData : messageData.text;
+    const files = isStringMessage ? [] : (messageData.files || []);
+
+    // Upload files if present
+    let uploadedFiles = [];
+    let imageUrls = [];
+
+    if (files.length > 0 && this.difyService) {
+      this.chatWindow.setLoading(true);
+
+      for (const file of files) {
+        try {
+          const uploadResult = await this.difyService.uploadFile(file);
+          uploadedFiles.push(uploadResult);
+
+          // Create preview URL for display
+          const reader = new FileReader();
+          const url = await new Promise((resolve) => {
+            reader.onload = (e) => resolve(e.target.result);
+            reader.readAsDataURL(file);
+          });
+          imageUrls.push(url);
+        } catch (error) {
+          console.error('File upload failed:', error);
+          this.emit('error', error);
+        }
+      }
+
+      this.chatWindow.setLoading(false);
+    }
+
     const userMessage = {
       type: 'user',
-      content: message,
+      content: messageText,
+      images: imageUrls,
       timestamp: new Date().toISOString()
     };
 
@@ -203,7 +244,7 @@ export class WidgetCore extends EventEmitter {
           // Show typing indicator
           this.chatWindow.setLoading(true);
 
-          const response = await this.difyService.sendMessage(message, (chunk) => {
+          const response = await this.difyService.sendMessage(messageText, (chunk) => {
             console.log('[Widget] Stream chunk:', chunk);
             if (chunk.type === 'message') {
               // Update typing indicator with partial message
@@ -212,7 +253,7 @@ export class WidgetCore extends EventEmitter {
             } else if (chunk.type === 'end') {
               fullResponse = chunk.content;
             }
-          });
+          }, uploadedFiles);
 
           // Use response.content as fallback if fullResponse is empty
           if (!fullResponse && response.content) {
@@ -242,7 +283,7 @@ export class WidgetCore extends EventEmitter {
         } else {
           // Non-streaming mode
           this.chatWindow.setLoading(true);
-          const response = await this.difyService.sendMessage(message);
+          const response = await this.difyService.sendMessage(messageText, null, uploadedFiles);
           fullResponse = response.content;
           this.chatWindow.setLoading(false);
 
@@ -276,7 +317,7 @@ export class WidgetCore extends EventEmitter {
       this.chatWindow.setLoading(true);
 
       try {
-        const response = await this.sendToAPI(message);
+        const response = await this.sendToAPI(messageText, imageUrls);
         const botMessage = {
           type: 'bot',
           content: response,
@@ -303,14 +344,14 @@ export class WidgetCore extends EventEmitter {
     }
   }
 
-  async sendToAPI(message) {
+  async sendToAPI(message, images = []) {
     const response = await fetch(this.config.apiEndpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...(this.config.apiKey && { 'Authorization': `Bearer ${this.config.apiKey}` })
       },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message, images })
     });
 
     if (!response.ok) {
@@ -339,9 +380,16 @@ export class WidgetCore extends EventEmitter {
   }
 
   setLanguage(lang) {
+    console.log('[WidgetCore] Setting language to:', lang);
+
+    // Update language configuration
     this.config.language = lang;
     i18n.setLanguage(lang);
+
+    // Update language in chat window (only text, no styles)
     this.chatWindow.updateLanguage();
+
+    // Emit the event
     this.emit('language-change', lang);
   }
 

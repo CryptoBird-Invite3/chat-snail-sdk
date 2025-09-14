@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语言切换调试测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .console {
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .console-entry {
+            margin: 2px 0;
+            padding: 2px 0;
+            border-bottom: 1px solid #333;
+        }
+        .console-error {
+            color: #ff6b6b;
+        }
+        .console-warn {
+            color: #ffd93d;
+        }
+        .console-info {
+            color: #6bcf7f;
+        }
+        .console-debug {
+            color: #74c0fc;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .btn-danger {
+            background: #e53e3e;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .status-item {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+        .status-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .status-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        .test-steps {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .test-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <h1>🔍 语言切换调试测试</h1>
+
+            <div class="test-steps">
+                <strong>测试步骤：</strong>
+                <ol>
+                    <li>点击"初始化组件"</li>
+                    <li>观察右侧控制台输出</li>
+                    <li>点击语言切换按钮</li>
+                    <li>检查是否有错误或异常</li>
+                </ol>
+            </div>
+
+            <div>
+                <button class="btn" onclick="initWidget()">初始化组件</button>
+                <button class="btn" onclick="openWidget()">打开窗口</button>
+                <button class="btn" onclick="testLanguageSwitch()">测试语言切换</button>
+                <button class="btn" onclick="inspectDOM()">检查DOM状态</button>
+                <button class="btn btn-danger" onclick="clearConsole()">清空控制台</button>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">组件状态</div>
+                    <div class="status-value" id="widget-status">未初始化</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">窗口状态</div>
+                    <div class="status-value" id="window-status">关闭</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">当前语言</div>
+                    <div class="status-value" id="current-lang">-</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">DOM元素</div>
+                    <div class="status-value" id="dom-status">-</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">错误数量</div>
+                    <div class="status-value" id="error-count">0</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">事件触发</div>
+                    <div class="status-value" id="event-count">0</div>
+                </div>
+            </div>
+
+            <h3>测试操作</h3>
+            <div>
+                <button class="btn" onclick="simulateLanguageClick()">模拟点击语言按钮</button>
+                <button class="btn" onclick="forceLanguageChange('zh')">强制切换到中文</button>
+                <button class="btn" onclick="forceLanguageChange('en')">强制切换到英文</button>
+                <button class="btn" onclick="checkWindowVisibility()">检查窗口可见性</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>📊 调试控制台</h2>
+            <div id="console" class="console">等待初始化...</div>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+        let errorCount = 0;
+        let eventCount = 0;
+        let consoleLog = [];
+
+        // 拦截console方法
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToConsole('info', args.join(' '));
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            errorCount++;
+            document.getElementById('error-count').textContent = errorCount;
+            addToConsole('error', args.join(' '));
+        };
+
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToConsole('warn', args.join(' '));
+        };
+
+        function addToConsole(type, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${message}`;
+            consoleLog.push({type, entry});
+
+            const consoleEl = document.getElementById('console');
+            const div = document.createElement('div');
+            div.className = `console-entry console-${type}`;
+            div.textContent = entry;
+            consoleEl.appendChild(div);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console').innerHTML = '';
+            consoleLog = [];
+            errorCount = 0;
+            document.getElementById('error-count').textContent = '0';
+        }
+
+        function initWidget() {
+            addToConsole('debug', '=== 开始初始化组件 ===');
+
+            try {
+                widget = new AIChatWidget({
+                    apiProvider: 'dify',
+                    apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                    difyConfig: {
+                        baseUrl: 'https://api.dify.ai',
+                        streaming: true
+                    },
+                    theme: 'light',
+                    position: 'bottom-right',
+                    language: 'zh',
+                    title: 'AI Assistant',
+                    subtitle: 'Powered by AI'
+                }).init();
+
+                // 监听所有事件
+                widget.on('init', () => {
+                    eventCount++;
+                    document.getElementById('event-count').textContent = eventCount;
+                    document.getElementById('widget-status').textContent = '已初始化';
+                    addToConsole('info', '✅ Widget initialized');
+                });
+
+                widget.on('open', () => {
+                    eventCount++;
+                    document.getElementById('event-count').textContent = eventCount;
+                    document.getElementById('window-status').textContent = '打开';
+                    addToConsole('info', '✅ Window opened');
+                });
+
+                widget.on('close', () => {
+                    eventCount++;
+                    document.getElementById('event-count').textContent = eventCount;
+                    document.getElementById('window-status').textContent = '关闭';
+                    addToConsole('warn', '⚠️ Window closed');
+                });
+
+                widget.on('language-change', (lang) => {
+                    eventCount++;
+                    document.getElementById('event-count').textContent = eventCount;
+                    document.getElementById('current-lang').textContent = lang;
+                    addToConsole('info', `🌍 Language changed to: ${lang}`);
+
+                    // 检查窗口状态
+                    setTimeout(() => {
+                        checkWindowVisibility();
+                    }, 100);
+                });
+
+                widget.on('error', (error) => {
+                    addToConsole('error', `❌ Error: ${error}`);
+                });
+
+                addToConsole('info', '组件初始化成功');
+
+                // 自动打开窗口
+                setTimeout(() => {
+                    openWidget();
+                }, 500);
+
+            } catch (error) {
+                addToConsole('error', `初始化失败: ${error.message}`);
+            }
+        }
+
+        function openWidget() {
+            if (!widget) {
+                addToConsole('warn', '请先初始化组件');
+                return;
+            }
+            addToConsole('debug', '打开聊天窗口...');
+            widget.open();
+        }
+
+        function testLanguageSwitch() {
+            if (!widget) {
+                addToConsole('warn', '请先初始化组件');
+                return;
+            }
+
+            const currentLang = widget.config.language;
+            const newLang = currentLang === 'zh' ? 'en' : 'zh';
+
+            addToConsole('debug', `切换语言: ${currentLang} -> ${newLang}`);
+            widget.setLanguage(newLang);
+        }
+
+        function inspectDOM() {
+            addToConsole('debug', '=== DOM 检查 ===');
+
+            const container = document.querySelector('#ai-chat-widget-container');
+            if (container) {
+                addToConsole('info', '✅ Container found');
+
+                const shadowRoot = container.shadowRoot;
+                if (shadowRoot) {
+                    addToConsole('info', '✅ Shadow root found');
+
+                    const chatWindow = shadowRoot.querySelector('.chat-window');
+                    if (chatWindow) {
+                        const styles = window.getComputedStyle(chatWindow);
+                        addToConsole('info', `Chat window display: ${styles.display}`);
+                        addToConsole('info', `Chat window opacity: ${styles.opacity}`);
+                        addToConsole('info', `Chat window visibility: ${styles.visibility}`);
+                        addToConsole('info', `Chat window transform: ${styles.transform}`);
+
+                        const classes = chatWindow.className;
+                        addToConsole('info', `Chat window classes: ${classes}`);
+
+                        document.getElementById('dom-status').textContent = '正常';
+                    } else {
+                        addToConsole('error', '❌ Chat window not found');
+                        document.getElementById('dom-status').textContent = '异常';
+                    }
+
+                    const floatingBtn = shadowRoot.querySelector('.floating-button');
+                    if (floatingBtn) {
+                        const styles = window.getComputedStyle(floatingBtn);
+                        addToConsole('info', `Floating button display: ${styles.display}`);
+                    }
+                } else {
+                    addToConsole('error', '❌ Shadow root not found');
+                }
+            } else {
+                addToConsole('error', '❌ Container not found');
+            }
+        }
+
+        function simulateLanguageClick() {
+            addToConsole('debug', '模拟点击语言按钮...');
+
+            const container = document.querySelector('#ai-chat-widget-container');
+            if (container && container.shadowRoot) {
+                const langBtn = container.shadowRoot.querySelector('.language-btn');
+                if (langBtn) {
+                    addToConsole('info', '找到语言按钮，触发点击');
+                    langBtn.click();
+
+                    setTimeout(() => {
+                        const dropdown = container.shadowRoot.querySelector('.language-dropdown');
+                        if (dropdown) {
+                            const isVisible = dropdown.classList.contains('show') ||
+                                            window.getComputedStyle(dropdown).visibility === 'visible';
+                            addToConsole('info', `下拉菜单状态: ${isVisible ? '显示' : '隐藏'}`);
+                        }
+                    }, 100);
+                } else {
+                    addToConsole('error', '未找到语言按钮');
+                }
+            }
+        }
+
+        function forceLanguageChange(lang) {
+            if (!widget) {
+                addToConsole('warn', '请先初始化组件');
+                return;
+            }
+            addToConsole('debug', `强制切换到: ${lang}`);
+            widget.setLanguage(lang);
+        }
+
+        function checkWindowVisibility() {
+            const container = document.querySelector('#ai-chat-widget-container');
+            if (container && container.shadowRoot) {
+                const chatWindow = container.shadowRoot.querySelector('.chat-window');
+                const floatingBtn = container.shadowRoot.querySelector('.floating-button');
+
+                if (chatWindow) {
+                    const styles = window.getComputedStyle(chatWindow);
+                    const isVisible = styles.display !== 'none' &&
+                                    styles.visibility !== 'hidden' &&
+                                    parseFloat(styles.opacity) > 0.5;
+
+                    addToConsole('debug', `窗口可见性检查: ${isVisible ? '✅ 可见' : '❌ 不可见'}`);
+                    addToConsole('debug', `  - display: ${styles.display}`);
+                    addToConsole('debug', `  - opacity: ${styles.opacity}`);
+                    addToConsole('debug', `  - visibility: ${styles.visibility}`);
+                    addToConsole('debug', `  - classes: ${chatWindow.className}`);
+
+                    document.getElementById('window-status').textContent = isVisible ? '打开' : '关闭';
+                }
+
+                if (floatingBtn) {
+                    const btnStyles = window.getComputedStyle(floatingBtn);
+                    addToConsole('debug', `浮动按钮 display: ${btnStyles.display}`);
+                }
+            }
+        }
+
+        // 监听全局错误
+        window.addEventListener('error', (event) => {
+            addToConsole('error', `全局错误: ${event.message}`);
+        });
+    </script>
+</body>
+</html>

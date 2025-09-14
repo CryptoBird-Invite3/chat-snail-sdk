@@ -6,15 +6,60 @@ export class DifyService {
     this.user = config.user || `user_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  async sendMessage(message, onChunk) {
+  async uploadFile(file) {
+    const endpoint = `${this.baseUrl}/v1/files/upload`;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('user', this.user);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`File upload failed: ${response.status} ${errorText}`);
+      }
+
+      const data = await response.json();
+      return {
+        id: data.id,
+        name: data.name,
+        size: data.size,
+        extension: data.extension,
+        mimeType: data.mime_type,
+        createdAt: data.created_at
+      };
+    } catch (error) {
+      console.error('File upload error:', error);
+      throw error;
+    }
+  }
+
+  async sendMessage(message, onChunk, files = []) {
     const endpoint = `${this.baseUrl}/v1/chat-messages`;
 
     const requestBody = {
       inputs: {},
-      query: message,
+      query: typeof message === 'string' ? message : message.text || '',
       response_mode: onChunk ? 'streaming' : 'blocking',
       user: this.user
     };
+
+    // Add files if provided
+    if (files && files.length > 0) {
+      requestBody.files = files.map(file => ({
+        type: 'image',
+        transfer_method: 'local_file',
+        upload_file_id: file.id
+      }));
+    }
 
     // Add conversation_id if exists (for continuing conversation)
     if (this.conversationId) {

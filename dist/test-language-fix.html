@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Fix Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            color: #333;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .status {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .status-item {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .status-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .instructions {
+            background: #fffbf0;
+            border-left: 4px solid #f6ad55;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .test-steps {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .test-steps ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .test-steps li {
+            margin: 8px 0;
+        }
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Language Switching Fix Test</h1>
+
+        <div class="instructions">
+            <strong>⚠️ Testing Instructions:</strong>
+            <p>This test page verifies that the title "AI Assistant" and subtitle "Powered by AI" properly switch between languages.</p>
+        </div>
+
+        <div class="test-steps">
+            <strong>✅ Test Steps:</strong>
+            <ol>
+                <li>Click <strong>Initialize Widget</strong> button below</li>
+                <li>Widget will open automatically showing the chat window</li>
+                <li>Look at the header - it should show:
+                    <ul>
+                        <li>English: <code>AI Assistant</code> / <code>Powered by AI</code></li>
+                        <li>Chinese: <code>AI 助手</code> / <code>由 AI 驱动</code></li>
+                    </ul>
+                </li>
+                <li>Click the language button (EN/中) in the header</li>
+                <li>Select a different language from the dropdown</li>
+                <li>Verify the title and subtitle change immediately</li>
+            </ol>
+        </div>
+
+        <div>
+            <button class="btn" onclick="initWidget()">Initialize Widget</button>
+            <button class="btn" onclick="openChat()">Open Chat</button>
+            <button class="btn" onclick="closeChat()">Close Chat</button>
+            <button class="btn" onclick="testLanguageSwitch()">Test Language Switch</button>
+        </div>
+
+        <div class="status">
+            <div class="status-item">
+                <span>Widget Status:</span>
+                <span class="status-value" id="widget-status">Not initialized</span>
+            </div>
+            <div class="status-item">
+                <span>Current Language:</span>
+                <span class="status-value" id="current-lang">-</span>
+            </div>
+            <div class="status-item">
+                <span>Title Displayed:</span>
+                <span class="status-value" id="title-display">-</span>
+            </div>
+            <div class="status-item">
+                <span>Subtitle Displayed:</span>
+                <span class="status-value" id="subtitle-display">-</span>
+            </div>
+        </div>
+
+        <div class="test-steps" style="background: #fff5f5; border-color: #fc8181;">
+            <strong>🔍 What to Check:</strong>
+            <ul>
+                <li>When language is <strong>English (en)</strong>:
+                    <br>Title should be: <code>AI Assistant</code>
+                    <br>Subtitle should be: <code>Powered by AI</code>
+                </li>
+                <li>When language is <strong>Chinese (zh)</strong>:
+                    <br>Title should be: <code>AI 助手</code>
+                    <br>Subtitle should be: <code>由 AI 驱动</code>
+                </li>
+                <li>The change should happen <strong>immediately</strong> when selecting a language</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+
+        function initWidget() {
+            if (widget) {
+                alert('Widget already initialized!');
+                return;
+            }
+
+            widget = new AIChatWidget({
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                // Using default values to test translation
+                title: 'AI Assistant',
+                subtitle: 'Powered by AI',
+                theme: 'light',
+                position: 'bottom-right',
+                language: 'en' // Start with English
+            }).init();
+
+            widget.on('init', () => {
+                document.getElementById('widget-status').textContent = 'Initialized';
+                document.getElementById('current-lang').textContent = widget.config.language;
+                updateDisplayStatus();
+                // Auto-open after initialization
+                setTimeout(() => widget.open(), 500);
+            });
+
+            widget.on('language-change', (lang) => {
+                console.log('Language changed to:', lang);
+                document.getElementById('current-lang').textContent = lang;
+                updateDisplayStatus();
+            });
+
+            widget.on('open', () => {
+                document.getElementById('widget-status').textContent = 'Open';
+            });
+
+            widget.on('close', () => {
+                document.getElementById('widget-status').textContent = 'Closed';
+            });
+        }
+
+        function updateDisplayStatus() {
+            // Check what's actually displayed in the header
+            setTimeout(() => {
+                const shadowRoot = document.querySelector('#ai-chat-widget-container')?.shadowRoot;
+                if (shadowRoot) {
+                    const titleEl = shadowRoot.querySelector('.header-title');
+                    const subtitleEl = shadowRoot.querySelector('.header-subtitle');
+
+                    if (titleEl) {
+                        document.getElementById('title-display').textContent = titleEl.textContent;
+                    }
+                    if (subtitleEl) {
+                        // Remove the status indicator dot from subtitle text
+                        const subtitleText = subtitleEl.textContent.trim();
+                        document.getElementById('subtitle-display').textContent = subtitleText;
+                    }
+                }
+            }, 100);
+        }
+
+        function openChat() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+            widget.open();
+        }
+
+        function closeChat() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+            widget.close();
+        }
+
+        function testLanguageSwitch() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+
+            // Toggle between English and Chinese
+            const currentLang = widget.config.language;
+            const newLang = currentLang === 'en' ? 'zh' : 'en';
+            widget.setLanguage(newLang);
+
+            console.log(`Switched language from ${currentLang} to ${newLang}`);
+            alert(`Language switched to ${newLang}. Check if the title and subtitle updated!`);
+        }
+
+        // Auto-initialize after page load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Page loaded, ready to test language switching');
+        });
+    </script>
+</body>
+</html>

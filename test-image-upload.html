@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload Test - Chat Snail SDK</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #667eea;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background: #48bb78;
+        }
+
+        .btn.secondary:hover {
+            background: #38a169;
+        }
+
+        .btn.danger {
+            background: #f56565;
+        }
+
+        .btn.danger:hover {
+            background: #e53e3e;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f7fafc;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li::before {
+            content: '✅';
+            margin-right: 10px;
+        }
+
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #cbd5e0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .test-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .test-image {
+            aspect-ratio: 1;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .test-image:hover {
+            transform: scale(1.05);
+        }
+
+        .test-image::after {
+            content: 'Click to test';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .test-image:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐌 Chat Snail SDK - Image Upload Test</h1>
+            <p>Test the new image message support feature</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>📸 Image Upload Features</h2>
+            <ul class="feature-list">
+                <li>Support for PNG, JPG, JPEG, WebP, and GIF formats</li>
+                <li>Multiple image selection (up to 10 images)</li>
+                <li>Maximum file size: 15MB per image</li>
+                <li>Image preview before sending</li>
+                <li>Drag & drop support (coming soon)</li>
+                <li>Integration with Dify.ai vision models</li>
+            </ul>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎮 Widget Controls</h2>
+            <div class="controls">
+                <button class="btn" onclick="initWidget()">Initialize Widget</button>
+                <button class="btn secondary" onclick="openChat()">Open Chat</button>
+                <button class="btn secondary" onclick="closeChat()">Close Chat</button>
+                <button class="btn" onclick="toggleTheme()">Toggle Theme</button>
+                <button class="btn danger" onclick="destroyWidget()">Destroy Widget</button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🧪 Test Scenarios</h2>
+            <p>Try these test scenarios to verify the image upload functionality:</p>
+            <ol>
+                <li><strong>Basic Image Upload:</strong> Click the image button and select a single image</li>
+                <li><strong>Multiple Images:</strong> Select multiple images at once (hold Ctrl/Cmd)</li>
+                <li><strong>Image + Text:</strong> Upload an image and type a message</li>
+                <li><strong>Large Image:</strong> Try uploading a high-resolution image</li>
+                <li><strong>Unsupported Format:</strong> Try uploading a non-image file to test validation</li>
+                <li><strong>Remove Image:</strong> Add an image, then remove it before sending</li>
+            </ol>
+
+            <div class="test-images">
+                <div class="test-image" style="background-image: url('https://picsum.photos/200/200?random=1')" onclick="testWithSampleImage(this)"></div>
+                <div class="test-image" style="background-image: url('https://picsum.photos/200/200?random=2')" onclick="testWithSampleImage(this)"></div>
+                <div class="test-image" style="background-image: url('https://picsum.photos/200/200?random=3')" onclick="testWithSampleImage(this)"></div>
+                <div class="test-image" style="background-image: url('https://picsum.photos/200/200?random=4')" onclick="testWithSampleImage(this)"></div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>💻 Code Example</h2>
+            <div class="code-block">
+// Initialize widget with Dify.ai integration
+const widget = new AIChatWidget({
+    apiProvider: 'dify',
+    apiKey: process.env.SERVER_API_KEY,
+    difyConfig: {
+        baseUrl: process.env.SERVER_BASE_URL || 'https://api.dify.ai',
+        streaming: true
+    },
+    title: 'AI Assistant with Vision',
+    welcomeMessage: 'Hello! I can now understand images. Try uploading one!',
+    theme: 'light',
+    enableFileUpload: true  // Enable file upload feature
+}).init();
+
+// Listen for image upload events
+widget.on('file', (file) => {
+    console.log('File selected:', file.name, file.size);
+});
+
+// Listen for messages with images
+widget.on('message', (message) => {
+    if (message.images && message.images.length > 0) {
+        console.log('Message with images:', message);
+    }
+});
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 Widget Status</h2>
+            <div class="status">
+                <div class="status-item">
+                    <span>Widget Initialized:</span>
+                    <span class="status-value" id="status-init">No</span>
+                </div>
+                <div class="status-item">
+                    <span>Chat Open:</span>
+                    <span class="status-value" id="status-open">No</span>
+                </div>
+                <div class="status-item">
+                    <span>Theme:</span>
+                    <span class="status-value" id="status-theme">Light</span>
+                </div>
+                <div class="status-item">
+                    <span>Images Uploaded:</span>
+                    <span class="status-value" id="status-images">0</span>
+                </div>
+                <div class="status-item">
+                    <span>Messages Sent:</span>
+                    <span class="status-value" id="status-messages">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the widget SDK -->
+    <script src="dist/widget.min.js"></script>
+    <script>
+        let widget = null;
+        let messageCount = 0;
+        let imageCount = 0;
+
+        function initWidget() {
+            if (widget) {
+                alert('Widget already initialized!');
+                return;
+            }
+
+            // Get API key from environment or use a test key
+            const apiKey = 'app-342aWWqLTx6OVUhE721YRhZs'; // Your Dify API key
+
+            widget = new AIChatWidget({
+                apiProvider: 'dify',
+                apiKey: apiKey,
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                title: 'AI Assistant with Vision',
+                subtitle: 'Powered by Dify.ai',
+                welcomeMessage: 'Hello! I can now understand images. Try uploading one by clicking the image button! 📸',
+                placeholder: 'Type a message or upload an image...',
+                theme: 'light',
+                position: 'bottom-right',
+                enableFileUpload: true,
+                enableDrag: true,
+                persistConversation: true,
+                animations: {
+                    enabled: true,
+                    duration: 300
+                }
+            }).init();
+
+            // Event listeners
+            widget.on('init', () => {
+                document.getElementById('status-init').textContent = 'Yes';
+                console.log('Widget initialized');
+            });
+
+            widget.on('open', () => {
+                document.getElementById('status-open').textContent = 'Yes';
+            });
+
+            widget.on('close', () => {
+                document.getElementById('status-open').textContent = 'No';
+            });
+
+            widget.on('theme-change', (theme) => {
+                document.getElementById('status-theme').textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+            });
+
+            widget.on('message', (message) => {
+                messageCount++;
+                document.getElementById('status-messages').textContent = messageCount;
+
+                if (message.images && message.images.length > 0) {
+                    imageCount += message.images.length;
+                    document.getElementById('status-images').textContent = imageCount;
+                    console.log('Message with images:', message);
+                }
+            });
+
+            widget.on('error', (error) => {
+                console.error('Widget error:', error);
+                alert(`Error: ${error.message || error}`);
+            });
+
+            // Auto-open after initialization
+            setTimeout(() => {
+                widget.open();
+            }, 500);
+        }
+
+        function openChat() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+            widget.open();
+        }
+
+        function closeChat() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+            widget.close();
+        }
+
+        function toggleTheme() {
+            if (!widget) {
+                alert('Please initialize the widget first!');
+                return;
+            }
+            widget.toggleTheme();
+        }
+
+        function destroyWidget() {
+            if (!widget) {
+                alert('Widget not initialized!');
+                return;
+            }
+            widget.destroy();
+            widget = null;
+            document.getElementById('status-init').textContent = 'No';
+            document.getElementById('status-open').textContent = 'No';
+            messageCount = 0;
+            imageCount = 0;
+            document.getElementById('status-messages').textContent = '0';
+            document.getElementById('status-images').textContent = '0';
+        }
+
+        function testWithSampleImage(element) {
+            alert('To test with this image:\n1. Save it to your computer\n2. Click the image button in the chat\n3. Select the saved image\n\nNote: Direct URL uploads coming soon!');
+        }
+
+        // Auto-initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(initWidget, 1000);
+        });
+    </script>
+</body>
+</html>

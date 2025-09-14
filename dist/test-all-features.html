@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完整功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .status-ok {
+            background: #4caf50;
+        }
+        .status-testing {
+            background: #ff9800;
+            animation: pulse 1s infinite;
+        }
+        .status-error {
+            background: #f44336;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 AI Chat Widget SDK - 完整功能测试</h1>
+
+        <div class="test-section">
+            <h2>✅ 核心功能检查</h2>
+            <ul class="feature-list">
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>💬 基础聊天功能</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>🌍 中英文切换（默认中文）</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>📸 图片上传功能（支持多图）</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>🤖 动画机器人图标</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>🎨 自定义图标支持</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>🔄 流式响应</span>
+                </li>
+                <li>
+                    <span class="status-indicator status-ok"></span>
+                    <span>🌙 主题切换</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 测试步骤</h2>
+            <ol>
+                <li><strong>初始化测试</strong>
+                    <ul>
+                        <li>点击下方"初始化组件"按钮</li>
+                        <li>验证右下角出现动画机器人图标</li>
+                        <li>点击图标打开聊天窗口</li>
+                    </ul>
+                </li>
+                <li><strong>语言切换测试</strong>
+                    <ul>
+                        <li>默认显示中文界面</li>
+                        <li>点击语言按钮切换到英文</li>
+                        <li>验证窗口不会消失或滑动</li>
+                    </ul>
+                </li>
+                <li><strong>图片上传测试</strong>
+                    <ul>
+                        <li>点击输入框左侧的图片按钮</li>
+                        <li>选择图片文件（支持多选）</li>
+                        <li>验证图片预览显示</li>
+                        <li>可以删除已选图片</li>
+                    </ul>
+                </li>
+                <li><strong>发送消息测试</strong>
+                    <ul>
+                        <li>输入文字消息</li>
+                        <li>添加图片附件</li>
+                        <li>发送消息</li>
+                        <li>验证消息显示和响应</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <button class="btn" onclick="initWidget()">初始化组件</button>
+            <button class="btn" onclick="testLanguage()">测试语言切换</button>
+            <button class="btn" onclick="testFileUpload()">测试文件上传</button>
+        </div>
+    </div>
+
+    <script src="widget.min.js"></script>
+    <script>
+        let widget = null;
+
+        function initWidget() {
+            if (widget) {
+                alert('组件已初始化');
+                return;
+            }
+
+            widget = new AIChatWidget({
+                apiProvider: 'dify',
+                apiKey: 'app-342aWWqLTx6OVUhE721YRhZs',
+                difyConfig: {
+                    baseUrl: 'https://api.dify.ai',
+                    streaming: true
+                },
+                theme: 'light',
+                position: 'bottom-right'
+                // 不指定 language，使用默认中文
+            }).init();
+
+            widget.on('init', () => {
+                console.log('✅ 组件初始化成功');
+            });
+
+            widget.on('language-change', (lang) => {
+                console.log('🌍 语言切换到:', lang);
+            });
+
+            widget.on('send', (messageData) => {
+                console.log('📤 发送消息:', messageData);
+                if (typeof messageData === 'object' && messageData.files) {
+                    console.log('📎 包含附件:', messageData.files.length, '个文件');
+                }
+            });
+
+            widget.on('error', (error) => {
+                console.error('❌ 错误:', error);
+            });
+
+            setTimeout(() => {
+                widget.open();
+                console.log('✅ 聊天窗口已打开');
+            }, 500);
+        }
+
+        function testLanguage() {
+            if (!widget) {
+                alert('请先初始化组件');
+                return;
+            }
+            const currentLang = widget.config.language;
+            const newLang = currentLang === 'zh' ? 'en' : 'zh';
+            widget.setLanguage(newLang);
+            console.log(`🌍 语言切换: ${currentLang} -> ${newLang}`);
+        }
+
+        function testFileUpload() {
+            if (!widget) {
+                alert('请先初始化组件');
+                return;
+            }
+            alert('请在聊天窗口中点击图片按钮测试上传功能');
+            widget.open();
+        }
+
+        // 页面加载完成后的提示
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 AI Chat Widget SDK v1.2.1 - 完整功能测试');
+            console.log('📋 功能列表:');
+            console.log('  ✅ 中文默认语言');
+            console.log('  ✅ 多语言切换');
+            console.log('  ✅ 图片上传');
+            console.log('  ✅ 动画图标');
+            console.log('  ✅ 自定义图标');
+            console.log('  ✅ 流式响应');
+            console.log('  ✅ Shadow DOM 隔离');
+        });
+    </script>
+</body>
+</html>
