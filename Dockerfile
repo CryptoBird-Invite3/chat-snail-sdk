@@ -118,11 +118,7 @@ server {
     # 限制请求大小（防止大文件上传攻击）
     client_max_body_size 10M;
 
-    # 日志格式
-    log_format main '$remote_addr - $remote_user [$time_local] "$request" '
-                    '$status $body_bytes_sent "$http_referer" '
-                    '"$http_user_agent" "$http_x_forwarded_for"';
-
+    # 日志配置
     access_log /var/log/nginx/access.log main;
     error_log /var/log/nginx/error.log warn;
 }
@@ -144,6 +140,11 @@ events {
 http {
     include /etc/nginx/mime.types;
     default_type application/octet-stream;
+
+    # 日志格式定义
+    log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+                    '$status $body_bytes_sent "$http_referer" '
+                    '"$http_user_agent" "$http_x_forwarded_for"';
 
     # 性能优化
     sendfile on;
